@@ -11,12 +11,7 @@
 public class TargetsTests
 {
     static string FixtureProject() =>
-        Path.GetFullPath(
-            Path.Combine(
-                ProjectFiles.ProjectDirectory,
-                "..",
-                "TargetsFixture",
-                "TargetsFixture.csproj"));
+        (ProjectFiles.ProjectDirectory + ".." + "TargetsFixture" + "TargetsFixture.csproj").FullPath;
 
     static string BuildOutput { get; set; } = "";
 

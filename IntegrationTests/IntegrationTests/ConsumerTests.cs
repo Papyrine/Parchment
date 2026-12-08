@@ -149,7 +149,7 @@ public partial class ConsumerTests
     [Test, Explicit]
     public async Task GenerateSgTemplates()
     {
-        var docxPath = Path.Combine(ProjectFiles.ProjectDirectory, "sg-template.docx");
+        var docxPath = ProjectFiles.ProjectDirectory + "sg-template.docx";
         await using (var fs = File.Create(docxPath))
         {
             using var doc = WordprocessingDocument.Create(fs, WordprocessingDocumentType.Document);
@@ -182,7 +182,7 @@ public partial class ConsumerTests
                         }).Parent!);
         }
 
-        var mdPath = Path.Combine(ProjectFiles.ProjectDirectory, "sg-template.md");
+        var mdPath = ProjectFiles.ProjectDirectory + "sg-template.md";
         await File.WriteAllTextAsync(
             mdPath,
             """
