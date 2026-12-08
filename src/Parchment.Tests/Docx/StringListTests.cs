@@ -2,10 +2,7 @@
 public partial class StringListTests
 {
     static string ScenarioPath(string scenarioName) =>
-        Path.GetFullPath(Path.Combine(
-            ProjectFiles.ProjectDirectory,
-            "Scenarios",
-            scenarioName));
+        (ProjectFiles.ProjectDirectory + "Scenarios" + scenarioName).FullPath;
 
     #region StringListModel
     [ParchmentBindable]

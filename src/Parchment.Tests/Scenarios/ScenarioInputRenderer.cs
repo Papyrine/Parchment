@@ -9,7 +9,7 @@ public class ScenarioInputRenderer
     [Test, Explicit]
     public async Task RenderAllInputDocxesToPng()
     {
-        var scenariosDir = Path.GetFullPath(ProjectFiles.ProjectDirectory);
+        var scenariosDir = ProjectFiles.ProjectDirectory.FullPath;
 
         var inputs = Directory.GetFiles(scenariosDir, "input.docx", SearchOption.AllDirectories);
         await Assert.That(inputs.Length).IsGreaterThan(0);

@@ -18,7 +18,7 @@ public class SchemaValidationTests
     [MethodDataSource(nameof(Snapshots))]
     public async Task SnapshotMatchesTheSchema(string snapshot)
     {
-        using var doc = WordprocessingDocument.Open(Path.Combine(ProjectFiles.ProjectDirectory, snapshot), false);
+        using var doc = WordprocessingDocument.Open(ProjectFiles.ProjectDirectory + snapshot, false);
         var validator = new OpenXmlValidator(FileFormatVersions.Office2013);
 
         await Assert.That(validator.Validate(doc).Select(_ => $"{_.Description} @ {_.Path?.XPath}")).IsEmpty();

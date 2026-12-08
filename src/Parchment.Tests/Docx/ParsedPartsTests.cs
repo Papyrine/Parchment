@@ -188,7 +188,7 @@ public partial class ParsedPartsTests
     [Test]
     public async Task ConcurrentRendersOfAWordAuthoredTemplateMatch()
     {
-        var bytes = await File.ReadAllBytesAsync(Path.Combine(ProjectFiles.ProjectDirectory, "Docx", "WordAuthored.docx"));
+        var bytes = await File.ReadAllBytesAsync(ProjectFiles.ProjectDirectory + "Docx" + "WordAuthored.docx");
         TokenFreePartTests.Model[] models =
         [
             new(),
@@ -230,7 +230,7 @@ public partial class ParsedPartsTests
     {
         var wordAuthored = new TemplateStore();
         wordAuthored.RegisterDocxTemplate<TokenFreePartTests.Model>(
-            new MemoryStream(await File.ReadAllBytesAsync(Path.Combine(ProjectFiles.ProjectDirectory, "Docx", "WordAuthored.docx"))));
+            new MemoryStream(await File.ReadAllBytesAsync(ProjectFiles.ProjectDirectory + "Docx" + "WordAuthored.docx")));
 
         foreach (var snapshot in new[]
                  {

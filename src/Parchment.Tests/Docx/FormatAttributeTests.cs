@@ -2,10 +2,7 @@
 public partial class FormatAttributeTests
 {
     static string ScenarioPath(string scenarioName) =>
-        Path.Combine(
-            ProjectFiles.ProjectDirectory,
-            "Scenarios",
-            scenarioName);
+        ProjectFiles.ProjectDirectory + "Scenarios" + scenarioName;
 
     #region HtmlAttribute
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]

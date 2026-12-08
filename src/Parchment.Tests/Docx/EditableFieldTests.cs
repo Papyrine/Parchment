@@ -5,10 +5,7 @@ using SdtLock = DocumentFormat.OpenXml.Wordprocessing.Lock;
 public partial class EditableFieldTests
 {
     static string ScenarioPath(string scenarioName) =>
-        Path.Combine(
-            ProjectFiles.ProjectDirectory,
-            "Scenarios",
-            scenarioName);
+        ProjectFiles.ProjectDirectory + "Scenarios" + scenarioName;
 
     #region EditableFieldsModel
     [ParchmentBindable]

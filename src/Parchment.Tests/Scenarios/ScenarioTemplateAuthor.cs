@@ -49,9 +49,5 @@ public class ScenarioTemplateAuthor
     }
 
     static string ScenarioPath(string name) =>
-        Path.GetFullPath(Path.Combine(
-            ProjectFiles.ProjectDirectory,
-            "Scenarios",
-            name,
-            "input.docx"));
+        (ProjectFiles.ProjectDirectory + "Scenarios" + name + "input.docx").FullPath;
 }

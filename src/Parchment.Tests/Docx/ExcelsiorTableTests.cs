@@ -2,10 +2,7 @@
 public partial class ExcelsiorTableTests
 {
     static string ScenarioPath(string scenarioName) =>
-        Path.GetFullPath(Path.Combine(
-            ProjectFiles.ProjectDirectory,
-            "Scenarios",
-            scenarioName));
+        (ProjectFiles.ProjectDirectory + "Scenarios" + scenarioName).FullPath;
 
     #region ExcelsiorTableModel
 

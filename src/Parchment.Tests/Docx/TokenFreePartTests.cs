@@ -37,7 +37,7 @@ public partial class TokenFreePartTests
     // only. Word writes namespace declarations and attribute order the SDK does not, so this is the
     // template where an untouched part and a parsed-and-rewritten one could differ.
     static MemoryStream WordAuthored() =>
-        new(File.ReadAllBytes(Path.Combine(ProjectFiles.ProjectDirectory, "Docx", "WordAuthored.docx")));
+        new(File.ReadAllBytes(ProjectFiles.ProjectDirectory + "Docx" + "WordAuthored.docx"));
 
     [Test]
     public async Task TokenFreePartsAreTheSnapshotsBytes()
