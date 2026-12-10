@@ -2815,7 +2815,7 @@ The model has no name of its own inside a template either. Its members are the r
 ``` ini
 BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8328)
 AMD Ryzen 9 5900X 3.70GHz, 1 CPU, 24 logical and 12 physical cores
-.NET SDK 11.0.100-preview.3.26207.106
+.NET SDK 11.0.101
   [Host] : .NET 10.0.7 (10.0.7, 10.0.726.21808), X64 RyuJIT x86-64-v3
 ```
 
