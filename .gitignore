@@ -11,4 +11,5 @@ nugets/
 nul
 /BenchmarkDotNet.Artifacts
 /src/Parchment.Benchmarks/BenchmarkDotNet.Artifacts
+/src/Parchment.SourceGenerator.Benchmarks/BenchmarkDotNet.Artifacts
 *.lnk

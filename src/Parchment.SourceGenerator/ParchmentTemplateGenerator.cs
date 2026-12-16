@@ -21,10 +21,14 @@ public sealed class ParchmentTemplateGenerator :
                 static (context, cancel) => Locate(context, ExtractTarget(context, cancel)))
             .Where(static _ => _ != null)
             .Select(static (target, _) => target!)
-            .WithTrackingName(Stages.Targets)
+            .WithTrackingName(Stages.Targets);
+
+        // As for [ParchmentBindable] below: the (normally empty) list of targets whose flattened
+        // names collide, so a hint name never ties one model's output to the rest.
+        var targetHints = targets
             .Collect()
-            .Select(static (array, _) => new EquatableArray<LocatedTarget>(array))
-            .WithTrackingName(Stages.TargetsCollected);
+            .Select(static (array, _) => HintNames.Disambiguate(array.Select(_ => _.Target)))
+            .WithTrackingName(Stages.TargetHints);
 
         // Filtered to the marked files before anything reads them. An unmarked .md AdditionalFile
         // is some other tool's business, and parsing it as liquid to discover that would be work
@@ -66,31 +70,43 @@ public sealed class ParchmentTemplateGenerator :
                 return null;
             });
 
-        var combined = targets
-            .Combine(docs)
+        var templates = docs
             .Combine(markdowns)
             .Combine(dotxes)
-            .Combine(projectDirectory)
+            .Combine(projectDirectory);
+
+        // One input per target, holding only the templates that target binds. Narrowing it is a
+        // match by file name, redone for every target when any template changes; what it buys is
+        // that Process, the expensive part, re-runs only for the targets whose input changed.
+        var models = targets
+            .Combine(targetHints)
+            .Combine(templates)
+            .Select(static (tuple, _) => Bind(
+                tuple.Left.Left,
+                tuple.Left.Right,
+                tuple.Right.Left.Left.Left,
+                tuple.Right.Left.Left.Right,
+                tuple.Right.Left.Right,
+                tuple.Right.Right))
             .WithTrackingName(Stages.Combined);
 
         context.RegisterSourceOutput(
-            combined,
-            static (productionContext, tuple) =>
-            {
-                var targetInfos = tuple.Left.Left.Left.Left;
-                var docData = tuple.Left.Left.Left.Right;
-                var markdownData = tuple.Left.Left.Right;
-                var dotxData = tuple.Left.Right;
-                var projectDir = tuple.Right;
-                // A shared parchment.dotx is every model's style source in its folder tree, so an
-                // unreadable one is reported against the file once, not once per model.
-                var reportedStyleDocs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                var hints = HintNames.Disambiguate(targetInfos.Select(_ => _.Target));
-                foreach (var target in targetInfos)
-                {
-                    Process(productionContext, target, HintNames.Resolve(target.Target, hints), docData, markdownData, dotxData, projectDir, reportedStyleDocs);
-                }
-            });
+            models,
+            static (productionContext, input) => Process(productionContext, input));
+
+        // A shared parchment.dotx is the style source of every model in its folder tree, so an
+        // unreadable one is reported against the file, once, rather than by each model. Each
+        // model only says which one it got as far as needing; this is the one step that sees
+        // them all.
+        var unusableStyleDocs = models
+            .Select(static (input, _) => UnusableStyleDoc(input))
+            .Collect()
+            .Select(static (array, _) => DistinctStyleDocs(array))
+            .WithTrackingName(Stages.UnusableStyleDocs);
+
+        context.RegisterSourceOutput(
+            unusableStyleDocs.Combine(projectDirectory),
+            static (productionContext, pair) => ReportUnusableStyleDocs(productionContext, pair.Left, pair.Right));
 
         // [ParchmentBindable]: accessors-only emission for models registered by hand against
         // templates the generator cannot see. No template inputs to combine, so each target is
@@ -570,16 +586,57 @@ public sealed class ParchmentTemplateGenerator :
         }
     }
 
-    static void Process(
-        SourceProductionContext context,
+    // Convention: the template is the AdditionalFile named after the type. Nothing matched is
+    // PARCH004; more than one — a docx and an md, or namesakes in different folders — is PARCH020,
+    // reported rather than resolved by preference, since silently picking one would bind the model
+    // to a template its author was not looking at.
+    static ModelInput Bind(
         LocatedTarget located,
-        string hintName,
+        EquatableArray<HintOverride> hints,
         EquatableArray<DocxData> docs,
         EquatableArray<MarkdownData> markdowns,
         EquatableArray<DotxData> dotxes,
-        string? projectDirectory,
-        HashSet<string> reportedStyleDocs)
+        string? projectDirectory)
     {
+        var target = located.Target;
+        var docxCandidates = TemplateConvention.MatchByTypeName(docs, static _ => _.Path, target.DeclaringName);
+        var markdownCandidates = TemplateConvention.MatchByTypeName(markdowns, static _ => _.Path, target.DeclaringName);
+
+        string? templatesSeen = null;
+        if (docxCandidates.Count + markdownCandidates.Count == 0)
+        {
+            templatesSeen = DescribeTemplatesSeen(docs, markdowns, projectDirectory);
+        }
+
+        // The style source: the dotx named after the type when the project carries one, otherwise
+        // the nearest parchment.dotx up the directory tree from the template. Neither is required
+        // — without one the markdown renders against the built-in blank document.
+        var styleCandidates = EquatableArray<DotxData>.Empty;
+        DotxData? sharedStyle = null;
+        if (docxCandidates.Count == 0 &&
+            markdownCandidates.Count == 1)
+        {
+            styleCandidates = new(TemplateConvention.MatchByTypeName(dotxes, static _ => _.Path, target.DeclaringName).ToImmutableArray());
+            if (styleCandidates.Count == 0)
+            {
+                sharedStyle = TemplateConvention.FindSharedStyleDoc(dotxes, markdownCandidates[0].Path);
+            }
+        }
+
+        return new(
+            located,
+            HintNames.Resolve(target, hints),
+            new(docxCandidates.ToImmutableArray()),
+            new(markdownCandidates.ToImmutableArray()),
+            templatesSeen,
+            styleCandidates,
+            sharedStyle,
+            projectDirectory);
+    }
+
+    static void Process(SourceProductionContext context, ModelInput input)
+    {
+        var located = input.Located;
         var target = located.Target;
         var location = target.Location.ToLocation(located.Tree);
 
@@ -607,14 +664,7 @@ public sealed class ParchmentTemplateGenerator :
                     (int)target.Protection));
         }
 
-        // Convention: the template is the AdditionalFile named after the type. Nothing matched is
-        // PARCH004; more than one — a docx and an md, or namesakes in different folders — is
-        // PARCH020, reported rather than resolved by preference, since silently picking one would
-        // bind the model to a template its author was not looking at.
-        var docxCandidates = TemplateConvention.MatchByTypeName(docs, static _ => _.Path, target.DeclaringName);
-        var markdownCandidates = TemplateConvention.MatchByTypeName(markdowns, static _ => _.Path, target.DeclaringName);
-
-        var total = docxCandidates.Count + markdownCandidates.Count;
+        var total = input.Docs.Count + input.Markdowns.Count;
         if (total == 0)
         {
             context.ReportDiagnostic(
@@ -622,15 +672,15 @@ public sealed class ParchmentTemplateGenerator :
                     Diagnostics.TemplateFileMissing,
                     location,
                     target.DeclaringName,
-                    DescribeTemplatesSeen(docs, markdowns, projectDirectory)));
+                    input.TemplatesSeen));
             return;
         }
 
         if (total > 1)
         {
             var paths = DisplayPaths(
-                docxCandidates.Select(static _ => _.Path).Concat(markdownCandidates.Select(static _ => _.Path)),
-                projectDirectory);
+                input.Docs.Select(static _ => _.Path).Concat(input.Markdowns.Select(static _ => _.Path)),
+                input.ProjectDirectory);
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     Diagnostics.AmbiguousTemplate,
@@ -640,13 +690,13 @@ public sealed class ParchmentTemplateGenerator :
             return;
         }
 
-        if (markdownCandidates.Count == 1)
+        if (input.Markdowns.Count == 1)
         {
-            ProcessMarkdown(context, target, hintName, location, markdownCandidates[0], dotxes, projectDirectory, reportedStyleDocs);
+            ProcessMarkdown(context, input, location);
             return;
         }
 
-        ProcessDocx(context, target, hintName, location, docxCandidates[0], projectDirectory);
+        ProcessDocx(context, target, input.HintName, location, input.Docs[0], input.ProjectDirectory);
     }
 
     static void ProcessDocx(
@@ -1381,16 +1431,11 @@ public sealed class ParchmentTemplateGenerator :
         }
     }
 
-    static void ProcessMarkdown(
-        SourceProductionContext context,
-        TargetInfo target,
-        string hintName,
-        Location location,
-        MarkdownData matched,
-        EquatableArray<DotxData> dotxes,
-        string? projectDirectory,
-        HashSet<string> reportedStyleDocs)
+    static void ProcessMarkdown(SourceProductionContext context, ModelInput input, Location location)
     {
+        var target = input.Located.Target;
+        var matched = input.Markdowns[0];
+        var projectDirectory = input.ProjectDirectory;
         var templatePath = DisplayPath(matched.Path, projectDirectory);
         if (matched.ReadError != null)
         {
@@ -1403,25 +1448,14 @@ public sealed class ParchmentTemplateGenerator :
             return;
         }
 
-        if (!markdownParser.TryParse(matched.Text, out var template, out var error))
+        if (!TryParseMarkdown(matched.Text, out var template, out var error))
         {
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     Diagnostics.TemplateReadError,
                     location,
                     templatePath,
-                    BlockTagArguments.MarkdownParseFailure(matched.Text, error)));
-            return;
-        }
-
-        if (BlockTagArguments.MarkdownProblem(matched.Text) is { } problem)
-        {
-            context.ReportDiagnostic(
-                Diagnostic.Create(
-                    Diagnostics.TemplateReadError,
-                    location,
-                    templatePath,
-                    problem));
+                    error));
             return;
         }
 
@@ -1435,43 +1469,99 @@ public sealed class ParchmentTemplateGenerator :
         // markdown template exactly as they are for a docx one.
         ValidateShape(context, target, location, editableFields: false);
 
-        // The style source: the dotx named after the type when the project carries one, otherwise
-        // the nearest parchment.dotx up the directory tree from the template. Neither is required
-        // — without one the markdown renders against the built-in blank document.
-        var styleCandidates = TemplateConvention.MatchByTypeName(dotxes, static _ => _.Path, target.DeclaringName);
-        if (styleCandidates.Count > 1)
+        if (input.StyleCandidates.Count > 1)
         {
             context.ReportDiagnostic(
                 Diagnostic.Create(
                     Diagnostics.AmbiguousStyleDoc,
                     location,
                     target.DeclaringName,
-                    string.Join(", ", DisplayPaths(styleCandidates.Select(static _ => _.Path), projectDirectory))));
+                    string.Join(", ", DisplayPaths(input.StyleCandidates.Select(static _ => _.Path), projectDirectory))));
             return;
         }
 
-        var style = styleCandidates.Count == 1
-            ? styleCandidates[0]
-            : TemplateConvention.FindSharedStyleDoc(dotxes, matched.Path);
+        var style = input.Style;
 
+        // ReportUnusableStyleDocs reports this one, at the file
         if (style?.ReadError != null)
         {
-            // Located at the style document, not at the model: the file is what needs fixing, and
-            // every model that inherits it would otherwise repeat the same error.
-            if (reportedStyleDocs.Add(style.Path))
-            {
-                context.ReportDiagnostic(
-                    Diagnostic.Create(
-                        Diagnostics.TemplateReadError,
-                        Location.Create(style.Path, default, default),
-                        DisplayPath(style.Path, projectDirectory),
-                        style.ReadError));
-            }
-
             return;
         }
 
-        EmitRegistration(context, target, hintName, GenerateMarkdownRegistration(target, matched, style));
+        EmitRegistration(context, target, input.HintName, GenerateMarkdownRegistration(target, matched, style));
+    }
+
+    static bool TryParseMarkdown(string text, [NotNullWhen(true)] out IFluidTemplate? template, [NotNullWhen(false)] out string? error)
+    {
+        if (!markdownParser.TryParse(text, out template, out var parseError))
+        {
+            error = BlockTagArguments.MarkdownParseFailure(text, parseError);
+            return false;
+        }
+
+        error = BlockTagArguments.MarkdownProblem(text);
+        return error == null;
+    }
+
+    // The model's style document when it cannot be registered and the model gets as far as needing
+    // it, which is past every check Process and ProcessMarkdown make before it. Each of those
+    // reports something of its own, and the style document is left until that is fixed.
+    static DotxData? UnusableStyleDoc(ModelInput input)
+    {
+        var style = input.Style;
+        if (style?.ReadError == null)
+        {
+            return null;
+        }
+
+        var target = input.Located.Target;
+        if (target.UnsupportedLanguageVersion != null ||
+            target.UnsupportedDeclaration != null ||
+            target.ExtractError != null)
+        {
+            return null;
+        }
+
+        // Bind gives a style source only to a model with a lone markdown template
+        var matched = input.Markdowns[0];
+        if (matched.ReadError != null ||
+            !TryParseMarkdown(matched.Text, out _, out _))
+        {
+            return null;
+        }
+
+        return style;
+    }
+
+    // In the order the models reached them, one entry per file
+    static EquatableArray<DotxData> DistinctStyleDocs(ImmutableArray<DotxData?> reached)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var distinct = ImmutableArray.CreateBuilder<DotxData>();
+        foreach (var style in reached)
+        {
+            if (style != null &&
+                seen.Add(style.Path))
+            {
+                distinct.Add(style);
+            }
+        }
+
+        return new(distinct.ToImmutable());
+    }
+
+    // Located at the style document, not at a model: the file is what needs fixing
+    static void ReportUnusableStyleDocs(SourceProductionContext context, EquatableArray<DotxData> styles, string? projectDirectory)
+    {
+        foreach (var style in styles)
+        {
+            context.ReportDiagnostic(
+                Diagnostic.Create(
+                    Diagnostics.TemplateReadError,
+                    Location.Create(style.Path, default, default),
+                    DisplayPath(style.Path, projectDirectory),
+                    style.ReadError));
+        }
     }
 
     static readonly FluidParser markdownParser = new MarkdownFluidParser();
@@ -2267,7 +2357,7 @@ public sealed class ParchmentTemplateGenerator :
     public static class Stages
     {
         public const string Targets = "Parchment_Targets";
-        public const string TargetsCollected = "Parchment_TargetsCollected";
+        public const string TargetHints = "Parchment_TargetHints";
         public const string Docs = "Parchment_Docs";
         public const string DocsCollected = "Parchment_DocsCollected";
         public const string Markdowns = "Parchment_Markdowns";
@@ -2275,6 +2365,7 @@ public sealed class ParchmentTemplateGenerator :
         public const string Dotxes = "Parchment_Dotxes";
         public const string DotxesCollected = "Parchment_DotxesCollected";
         public const string Combined = "Parchment_Combined";
+        public const string UnusableStyleDocs = "Parchment_UnusableStyleDocs";
         public const string Bindables = "Parchment_Bindables";
         public const string BindableHints = "Parchment_BindableHints";
     }
