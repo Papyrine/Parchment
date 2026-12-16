@@ -1,0 +1,10 @@
+global using System.Collections.Immutable;
+global using System.Text;
+global using BenchmarkDotNet.Attributes;
+global using BenchmarkDotNet.Running;
+global using DocumentFormat.OpenXml.Packaging;
+global using DocumentFormat.OpenXml.Wordprocessing;
+global using Microsoft.CodeAnalysis;
+global using Microsoft.CodeAnalysis.CSharp;
+global using Microsoft.CodeAnalysis.Diagnostics;
+global using Microsoft.CodeAnalysis.Text;

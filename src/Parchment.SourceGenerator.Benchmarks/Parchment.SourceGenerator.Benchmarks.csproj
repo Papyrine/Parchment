@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="ProjectDefaults" PrivateAssets="all" />
+    <!-- Run in process, as Parchment.SourceGenerator.Tests does, rather than as an analyzer -->
+    <ProjectReference Include="..\Parchment.SourceGenerator\Parchment.SourceGenerator.csproj" />
+    <!-- The models are compiled against the real attributes -->
+    <ProjectReference Include="..\Parchment\Parchment.csproj" />
+    <!-- A template saved by Word, so each model's docx carries real styles, theme and settings -->
+    <None Include="..\..\IntegrationTests\IntegrationTests\SgInvoiceModel.parchment.docx"
+          Link="WordTemplate.docx"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -16,4 +16,5 @@
   <Project Path="Parchment.Tests/Parchment.Tests.csproj" />
   <Project Path="ParchmentModel/ParchmentModel.csproj" />
   <Project Path="Parchment.Benchmarks/Parchment.Benchmarks.csproj" />
+  <Project Path="Parchment.SourceGenerator.Benchmarks/Parchment.SourceGenerator.Benchmarks.csproj" />
 </Solution>

@@ -30,7 +30,7 @@ public class IncrementalTests
 
         var runResult = driver.GetRunResult().Results.Single();
 
-        await AssertNotModified(runResult, ParchmentTemplateGenerator.Stages.TargetsCollected);
+        await AssertNotModified(runResult, ParchmentTemplateGenerator.Stages.TargetHints);
         await AssertNotModified(runResult, ParchmentTemplateGenerator.Stages.DocsCollected);
         await AssertNotModified(runResult, ParchmentTemplateGenerator.Stages.Combined);
         await AssertOutputsNotModified(runResult);
@@ -57,7 +57,7 @@ public class IncrementalTests
         var runResult = driver.GetRunResult().Results.Single();
 
         await AssertNotModified(runResult, ParchmentTemplateGenerator.Stages.Targets);
-        await AssertNotModified(runResult, ParchmentTemplateGenerator.Stages.TargetsCollected);
+        await AssertNotModified(runResult, ParchmentTemplateGenerator.Stages.TargetHints);
         await AssertNotModified(runResult, ParchmentTemplateGenerator.Stages.Combined);
         await AssertOutputsNotModified(runResult);
 
@@ -149,6 +149,111 @@ public class IncrementalTests
         await AssertAllModified(runResult, ParchmentTemplateGenerator.Stages.Bindables);
     }
 
+    // Two models, each in a file of its own and each with its own template. A model's output
+    // depends on its own declaration and its own templates only, so an edit to either re-runs that
+    // model alone.
+    const string letterSource =
+        """
+        using Parchment;
+
+        namespace Sample;
+
+        [ParchmentModel]
+        public partial class Letter
+        {
+            public string Name { get; set; } = "";
+        }
+        """;
+
+    const string memoSource =
+        """
+        using Parchment;
+
+        namespace Sample;
+
+        [ParchmentModel]
+        public partial class Memo
+        {
+            public string Subject { get; set; } = "";
+        }
+        """;
+
+    static (GeneratorDriver.DriverSetup setup, CSharpGeneratorDriver driver, CSharpCompilation compilation) RunLetterAndMemo(params TemplateFile[] files)
+    {
+        var setup = GeneratorDriver.CreateDriverWithDocxes(letterSource, files);
+        var compilation = setup.Compilation.AddSyntaxTrees(
+            CSharpSyntaxTree.ParseText(memoSource, (CSharpParseOptions) setup.Compilation.SyntaxTrees[1].Options));
+        var driver = (CSharpGeneratorDriver) setup.Driver.RunGenerators(compilation);
+        return (setup, driver, compilation);
+    }
+
+    [Test]
+    public async Task ModelEditRegeneratesThatModelAlone()
+    {
+        var (_, driver, compilation) = RunLetterAndMemo(
+            new TemplateFile("Letter.parchment.docx", GeneratorDriver.BuildDocxBytes("Dear {{ Name }}")),
+            new TemplateFile("Memo.parchment.docx", GeneratorDriver.BuildDocxBytes("Re: {{ Subject }}")));
+
+        var memo = compilation.SyntaxTrees[2];
+        var compilation2 = compilation.ReplaceSyntaxTree(
+            memo,
+            CSharpSyntaxTree.ParseText(
+                memoSource.Replace("public string Subject", "public string From { get; set; } = \"\";\n    public string Subject"),
+                (CSharpParseOptions) memo.Options));
+        driver = (CSharpGeneratorDriver) driver.RunGenerators(compilation2);
+
+        var runResult = driver.GetRunResult().Results.Single();
+        await AssertOnlyRegenerated(runResult, "Memo");
+        await Assert.That(runResult.GeneratedSources.Any(_ => _.SourceText.ToString().Contains("\"From\""))).IsTrue();
+    }
+
+    [Test]
+    public async Task TemplateEditRegeneratesItsModelAlone()
+    {
+        var (setup, driver, compilation) = RunLetterAndMemo(
+            new TemplateFile("Letter.parchment.docx", GeneratorDriver.BuildDocxBytes("Dear {{ Name }}")),
+            new TemplateFile("Memo.parchment.docx", GeneratorDriver.BuildDocxBytes("Re: {{ Subject }}")));
+
+        var rewritten = GeneratorDriver.RewriteDocx(setup.DocxPaths[0], "Dear {{ Name }}, again");
+        driver = (CSharpGeneratorDriver) driver.ReplaceAdditionalText(setup.AdditionalTexts[0], rewritten);
+        driver = (CSharpGeneratorDriver) driver.RunGenerators(compilation);
+
+        await AssertOnlyRegenerated(driver.GetRunResult().Results.Single(), "Letter");
+    }
+
+    // A docx template carries its own styles, so a model rendered from one never reads a style
+    // document.
+    [Test]
+    public async Task StyleDocEditLeavesDocxModelsCached()
+    {
+        var (setup, driver, compilation) = RunLetterAndMemo(
+            new TemplateFile("Letter.parchment.docx", GeneratorDriver.BuildDocxBytes("Dear {{ Name }}")),
+            new TemplateFile("Memo.parchment.md", "Re: {{ Subject }}"u8.ToArray()),
+            new TemplateFile("parchment.dotx", GeneratorDriver.BuildDocxBytes("styled")));
+
+        File.WriteAllBytes(setup.DocxPaths[2], GeneratorDriver.BuildDocxBytes("restyled"));
+        driver = (CSharpGeneratorDriver) driver.ReplaceAdditionalText(setup.AdditionalTexts[2], new GeneratorDriver.PathAdditionalText(setup.DocxPaths[2]));
+        driver = (CSharpGeneratorDriver) driver.RunGenerators(compilation);
+
+        await AssertOnlyRegenerated(driver.GetRunResult().Results.Single(), "Memo");
+    }
+
+    static async Task AssertOnlyRegenerated(GeneratorRunResult runResult, string model)
+    {
+        await Assert.That(runResult.Diagnostics).IsEmpty();
+
+        var inputs = runResult.TrackedSteps[ParchmentTemplateGenerator.Stages.Combined]
+            .SelectMany(_ => _.Outputs)
+            .ToList();
+        await Assert.That(inputs.Count).IsEqualTo(2);
+
+        var regenerated = inputs
+            .Where(_ => _.Reason is IncrementalStepRunReason.Modified or IncrementalStepRunReason.New)
+            .Select(_ => ((ModelInput) _.Value).Located.Target.DeclaringName)
+            .ToList();
+        await Assert.That(regenerated).IsEquivalentTo([model]);
+    }
+
     static async Task AssertAllModified(GeneratorRunResult runResult, string stageName)
     {
         foreach (var step in runResult.TrackedSteps[stageName])
@@ -176,7 +281,7 @@ public class IncrementalTests
         driver = (CSharpGeneratorDriver) driver.RunGenerators(compilation2);
 
         var runResult = driver.GetRunResult().Results.Single();
-        return AssertAnyModified(runResult, ParchmentTemplateGenerator.Stages.TargetsCollected);
+        return AssertAnyModified(runResult, ParchmentTemplateGenerator.Stages.Targets);
     }
 
     [Test]
