@@ -9,6 +9,11 @@ public class EditBenchmarks
     [Params(1, 10, 50)]
     public int ModelCount { get; set; }
 
+    // A domain of this many types that every model reaches, besides its own few. The generator
+    // walks every type a model reaches, whether or not the template names it.
+    [Params(0, 300)]
+    public int GraphTypes { get; set; }
+
     string directory = null!;
     CSharpCompilation compilation = null!;
     GeneratorDriver? driver;
@@ -46,12 +51,23 @@ public class EditBenchmarks
         directory = Path.Combine(Path.GetTempPath(), "parchment-sg-benchmarks", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
 
-        var template = BuildTemplate(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "WordTemplate.docx")));
+        var templateParagraphs = paragraphs;
+        if (GraphTypes > 0)
+        {
+            templateParagraphs = [.. paragraphs, "Graph: {{ Graph.Name }}, then {{ Graph.Next.Name }}"];
+        }
+
+        var template = BuildTemplate(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "WordTemplate.docx")), templateParagraphs);
         var texts = new List<AdditionalText>();
         var trees = new List<SyntaxTree>
         {
             Parse(sharedSource, "Shared.cs")
         };
+        if (GraphTypes > 0)
+        {
+            trees.Add(Parse(GraphSource(GraphTypes), "Graph.cs"));
+        }
+
         for (var index = 0; index < ModelCount; index++)
         {
             var path = Path.Combine(directory, $"Model{index}.parchment.docx");
@@ -59,14 +75,14 @@ public class EditBenchmarks
             texts.Add(new FileText(path));
             if (index > 0)
             {
-                trees.Add(Parse(ModelSource(index, ""), $"Model{index}.cs"));
+                trees.Add(Parse(ModelSource(index, GraphMember(index)), $"Model{index}.cs"));
             }
         }
 
         model =
         [
-            Parse(ModelSource(0, ""), "Model0.cs"),
-            Parse(ModelSource(0, "public string Extra { get; init; } = \"\";"), "Model0.cs")
+            Parse(ModelSource(0, GraphMember(0)), "Model0.cs"),
+            Parse(ModelSource(0, GraphMember(0) + " public string Extra { get; init; } = \"\";"), "Model0.cs")
         ];
         noise =
         [
@@ -186,6 +202,51 @@ public class EditBenchmarks
           }
           """;
 
+    // Models start in different places in the graph, as models of one domain do
+    string GraphMember(int index)
+    {
+        if (GraphTypes == 0)
+        {
+            return "";
+        }
+
+        return $"public required Node{index * 7 % GraphTypes} Graph {{ get; init; }}";
+    }
+
+    // Every type reaches the next, so a model reaches all of them wherever it starts, and two
+    // others, so the walk meets them out of order
+    static string GraphSource(int count)
+    {
+        var builder = new StringBuilder(
+            """
+            using System;
+            using System.Collections.Generic;
+
+            namespace Bench;
+
+            """);
+        for (var index = 0; index < count; index++)
+        {
+            builder.Append(
+                $$"""
+
+                  public class Node{{index}}
+                  {
+                      public string Name { get; init; } = "";
+                      public int Count { get; init; }
+                      public decimal Amount { get; init; }
+                      public DateTime When { get; init; }
+                      public Node{{(index + 1) % count}}? Next { get; init; }
+                      public Node{{(index * 7 + 3) % count}}? Related { get; init; }
+                      public List<Node{{(index * 13 + 5) % count}}> Items { get; init; } = [];
+                  }
+
+                  """);
+        }
+
+        return builder.ToString();
+    }
+
     static string NoiseSource(int value) =>
         $$"""
           namespace Bench;
@@ -197,7 +258,7 @@ public class EditBenchmarks
           """;
 
     // The Word document's body replaced by the template's paragraphs, keeping its section properties
-    static byte[] BuildTemplate(byte[] word)
+    static byte[] BuildTemplate(byte[] word, string[] lines)
     {
         using var stream = new MemoryStream();
         stream.Write(word);
@@ -210,7 +271,7 @@ public class EditBenchmarks
             }
 
             var section = body.GetFirstChild<SectionProperties>();
-            foreach (var text in paragraphs)
+            foreach (var text in lines)
             {
                 var paragraph = new Paragraph(
                     new Run(

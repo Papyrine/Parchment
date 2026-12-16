@@ -79,7 +79,7 @@ static class UseSiteDiagnostics
     {
         foreach (var attribute in symbol.GetAttributes())
         {
-            var name = attribute.AttributeClass?.ToDisplayString();
+            var name = KnownName(attribute);
             if (name == "System.ObsoleteAttribute")
             {
                 if (attribute.ConstructorArguments is [_, { Value: true }])
@@ -123,6 +123,30 @@ static class UseSiteDiagnostics
         return true;
     }
 
+    // The full name, built only for the attributes this class reads. Building it for every
+    // attribute of every member, type, module and assembly the walk meets was the larger part of
+    // what the generator allocated on each edit.
+    static string? KnownName(AttributeData attribute)
+    {
+        var type = attribute.AttributeClass;
+        if (type == null)
+        {
+            return null;
+        }
+
+        switch (type.Name)
+        {
+            case "ObsoleteAttribute":
+            case "ExperimentalAttribute":
+            case "RequiresUnreferencedCodeAttribute":
+            case "RequiresAssemblyFilesAttribute":
+            case "RequiresDynamicCodeAttribute":
+                return type.ToDisplayString();
+            default:
+                return null;
+        }
+    }
+
     static void CollectExperimental(ISymbol? symbol, List<string> ids)
     {
         if (symbol == null)
@@ -132,7 +156,7 @@ static class UseSiteDiagnostics
 
         foreach (var attribute in symbol.GetAttributes())
         {
-            if (attribute.AttributeClass?.ToDisplayString() == experimentalAttribute &&
+            if (KnownName(attribute) == experimentalAttribute &&
                 TryGetExperimentalId(attribute, out var id))
             {
                 ids.Add(id);
@@ -149,7 +173,7 @@ static class UseSiteDiagnostics
 
         foreach (var attribute in accessor.GetAttributes())
         {
-            AddRequires(attribute.AttributeClass?.ToDisplayString(), ids);
+            AddRequires(KnownName(attribute), ids);
         }
     }
 

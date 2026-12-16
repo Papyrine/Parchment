@@ -51,7 +51,12 @@ static class ShapeBuilder
             }
 
             entries.Add(built.Entry);
-            suppressed.UnionWith(built.Suppressed);
+            // Almost always empty, and an ImmutableArray is boxed to be passed as a sequence
+            if (built.Suppressed.Length > 0)
+            {
+                suppressed.UnionWith(built.Suppressed);
+            }
+
             foreach (var reached in built.Reached)
             {
                 if (visited.Add(reached.Fqn))
@@ -152,11 +157,13 @@ static class ShapeBuilder
             !IsTokenValue(type))
         {
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            // Names a more derived type has taken for something no accessor is emitted for: a
-            // method, an event, a nested type, or a property or field that cannot be read. The
-            // generated `((T)o).Name` binds to that member, not to the inherited one it hides, so
-            // the inherited one is not binding surface through this type. Ordinal, as C# lookup is.
-            var hidden = new HashSet<string>(StringComparer.Ordinal);
+            // The members a more derived type has taken a name with for something no accessor is
+            // emitted for: a method, an event, a nested type, or a property or field that cannot be
+            // read. Where the model can access one, the generated `((T)o).Name` binds to it, not to
+            // the inherited member it hides, so that one is not binding surface through this type.
+            // Whether it can is only asked once a member of the same name turns up (IsHidden):
+            // asked of every method of every type, it was the largest part of building the shape.
+            var takers = new List<(ISymbol Member, ITypeSymbol Through)>();
             // The names among those that only some models can see taken: whether a private or
             // protected member hides anything depends on where the generated code sits.
             var hiddenForSome = new HashSet<string>(StringComparer.Ordinal);
@@ -184,10 +191,7 @@ static class ShapeBuilder
                                 hiddenForSome.Add(member.Name);
                             }
 
-                            if (compilation.IsSymbolAccessibleWithin(member, root, current))
-                            {
-                                hidden.Add(member.Name);
-                            }
+                            takers.Add((member, current));
                         }
 
                         continue;
@@ -200,7 +204,7 @@ static class ShapeBuilder
                         dependsOnRoot = true;
                     }
 
-                    if (hidden.Contains(memberName))
+                    if (IsHidden(takers, memberName, root, compilation))
                     {
                         continue;
                     }
@@ -906,6 +910,21 @@ static class ShapeBuilder
     // Whether a member that yields no accessor still takes its name away from the base types
     // wherever it can be seen. Seen, that is, from the generated code, which sits in a class nested
     // in the model.
+    // Ordinal, as C# lookup is.
+    static bool IsHidden(List<(ISymbol Member, ITypeSymbol Through)> takers, string name, INamedTypeSymbol root, Compilation compilation)
+    {
+        foreach (var (member, through) in takers)
+        {
+            if (member.Name == name &&
+                compilation.IsSymbolAccessibleWithin(member, root, through))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     static bool TakesName(ISymbol member) =>
         member switch
         {
