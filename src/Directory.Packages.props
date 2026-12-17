@@ -31,11 +31,11 @@
     <PackageVersion Include="ProjectFiles" Version="1.8.2" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="TUnit" Version="1.95.1" />
-    <PackageVersion Include="Verify" Version="33.9.3" />
-    <PackageVersion Include="Verify.TUnit" Version="33.9.3" />
+    <PackageVersion Include="Verify" Version="33.9.4" />
+    <PackageVersion Include="Verify.TUnit" Version="33.9.4" />
     <PackageVersion Include="Verify.OpenXml" Version="2.2.3" />
-    <PackageVersion Include="Morph" Version="1.45.0" />
-    <PackageVersion Include="Morph.Skia" Version="1.45.0" />
+    <PackageVersion Include="Morph" Version="1.47.0" />
+    <PackageVersion Include="Morph.Skia" Version="1.47.0" />
     <PackageVersion Include="Verify.SourceGenerators" Version="2.5.0" />
     <!-- The compiler the generator tests host the generator in, so free to follow the SDK. The
          generator itself overrides this with the older versions its package folders name, and
@@ -43,7 +43,7 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.13.0" />
     <PackageVersion Include="MarkdownSnippets.MsBuild" Version="31.0.0" />
-    <PackageVersion Include="Argon" Version="0.38.2" />
+    <PackageVersion Include="Argon" Version="0.41.0" />
     <PackageVersion Include="DiffEngine" Version="21.2.4" />
     <PackageVersion Include="EmptyFiles" Version="8.20.1" />
     <PackageVersion Include="SimpleInfoName" Version="3.2.1" />
