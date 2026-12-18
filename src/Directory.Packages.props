@@ -30,7 +30,7 @@
     <PackageVersion Include="ProjectDefaults" Version="1.0.195" />
     <PackageVersion Include="ProjectFiles" Version="1.8.2" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
-    <PackageVersion Include="TUnit" Version="1.95.1" />
+    <PackageVersion Include="TUnit" Version="1.95.3" />
     <PackageVersion Include="Verify" Version="33.9.4" />
     <PackageVersion Include="Verify.TUnit" Version="33.9.4" />
     <PackageVersion Include="Verify.OpenXml" Version="2.2.3" />
