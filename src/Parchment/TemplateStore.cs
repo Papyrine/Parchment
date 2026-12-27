@@ -9,13 +9,13 @@ public sealed class TemplateStore(ILogger<TemplateStore>? logger = null)
     /// <summary>
     /// Policy for local-file image sources (<c>file://</c> URIs and filesystem paths) referenced
     /// from <c>&lt;img&gt;</c> tags or markdown <c>![alt](path)</c> images. Defaults to
-    /// <see cref="OpenXmlHtml.ImagePolicy.AllowAll"/>.
+    /// <see cref="OfficeOpenXml.Html.ImagePolicy.AllowAll"/>.
     /// </summary>
     public ImagePolicy LocalImages { get; init; } = ImagePolicy.AllowAll();
 
     /// <summary>
     /// Policy for web image sources (<c>http://</c> and <c>https://</c> URIs). Defaults to
-    /// <see cref="OpenXmlHtml.ImagePolicy.AllowAll"/>.
+    /// <see cref="OfficeOpenXml.Html.ImagePolicy.AllowAll"/>.
     /// </summary>
     public ImagePolicy WebImages { get; init; } = ImagePolicy.AllowAll();
 

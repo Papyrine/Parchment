@@ -8,7 +8,7 @@
 /// a template arrives with are arbitrary, so each pick is checked against what that owner already
 /// holds rather than assumed free. For every kind but a link that means reading the owner per call.
 /// A document can hold thousands of links, and reading the part for each made them quadratic, so
-/// the links of a part are indexed instead: target to id, and the highest counter taken. OpenXmlHtml,
+/// the links of a part are indexed instead: target to id, and the highest counter taken. OfficeOpenXml.Html,
 /// Excelsior and caller delegates add relationships to the same parts without coming through here,
 /// and an index does not see those, so <see cref="Forget"/> is called at each place a part is
 /// handed to them and the next link brings the index up to date first. Every hyperlink
@@ -56,7 +56,7 @@ static class RelationshipIds
     /// when <paramref name="url"/> is not something a relationship can point at.
     /// </summary>
     /// <remarks>
-    /// Only an absolute url qualifies, the rule OpenXmlHtml applies to an <c>&lt;a href&gt;</c>
+    /// Only an absolute url qualifies, the rule OfficeOpenXml.Html applies to an <c>&lt;a href&gt;</c>
     /// (<c>LinkTarget.TryParseAbsolute</c>), so a markdown link and an html one agree. A url is as
     /// often a bound value as template text, and one that does not parse (<c>http://</c>, a space in
     /// the host) used to reach <c>new Uri</c> and throw <see cref="UriFormatException"/> out of the

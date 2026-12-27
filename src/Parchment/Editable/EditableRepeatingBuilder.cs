@@ -1,4 +1,4 @@
-using W15 = DocumentFormat.OpenXml.Office2013.Word;
+using W15 = OfficeOpenXml.Office2013.Word;
 
 /// <summary>
 /// Builds the Word repeating-section structure for an editable collection: a block <c>w:sdt</c>

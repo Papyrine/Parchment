@@ -3,7 +3,7 @@
 // ReSharper disable PartialTypeWithSinglePart
 /// <summary>
 /// A list's <c>w:numId</c> and its definition's <c>w:abstractNumId</c> have to be unique in the
-/// numbering part. Markdown lists are numbered by Parchment and html lists by OpenXmlHtml, into the
+/// numbering part. Markdown lists are numbered by Parchment and html lists by OfficeOpenXml.Html, into the
 /// same part, so each has to step past what the other has written since it last looked.
 /// </summary>
 public partial class NumberingIdTests
@@ -517,7 +517,7 @@ public partial class NumberingIdTests
             validate: false);
     }
 
-    // The other order in such a template, after html that holds no list: OpenXmlHtml has by then
+    // The other order in such a template, after html that holds no list: OfficeOpenXml.Html has by then
     // counted the template's ids, and has to count the two markdown lists as well before it numbers
     // the html one.
     [Test]
@@ -549,7 +549,7 @@ public partial class NumberingIdTests
             validate: false);
     }
 
-    // The session OpenXmlHtml is handed carries its next id from one conversion to the next, and
+    // The session OfficeOpenXml.Html is handed carries its next id from one conversion to the next, and
     // it reads the part again only when the part no longer ends with the element the session left
     // there. That says where the last definition was written, not whether one was, so a session is
     // not kept across the ids taken for a markdown list. The trailing element is put back last by

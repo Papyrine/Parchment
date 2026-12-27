@@ -1,4 +1,4 @@
-using W14 = DocumentFormat.OpenXml.Office2010.Word;
+using W14 = OfficeOpenXml.Office2010.Word;
 
 /// <summary>
 /// Reads one editable content control back into a typed value. Checkbox / date / dropdown

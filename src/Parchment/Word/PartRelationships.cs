@@ -6,7 +6,7 @@
 /// <para>
 /// A relationship id resolves against the part holding the element that carries it, so a link or
 /// an image produced into a header has to hang off the header part. What Parchment adds itself
-/// goes straight to <see cref="Owner"/>. OpenXmlHtml and Excelsior cannot do that: both take a
+/// goes straight to <see cref="Owner"/>. OfficeOpenXml.Html and Excelsior cannot do that: both take a
 /// <see cref="MainDocumentPart"/> and add to it, and so does an <see cref="OpenXmlToken"/> delegate
 /// handing them <see cref="IOpenXmlContext.MainPart"/>. Left there, the header keeps an id that
 /// resolves nowhere and Word reports the file as corrupt. So outside the body, a relationship the
@@ -24,7 +24,7 @@ sealed class PartRelationships(MainDocumentPart mainPart, OpenXmlPart owner)
     const string relationshipNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
     // What has been moved, as main part id to owner id. The main part keeps its copy until
-    // Complete: OpenXmlHtml numbers an image, and the drawing showing it, one past the highest
+    // Complete: OfficeOpenXml.Html numbers an image, and the drawing showing it, one past the highest
     // rImage{n} the main part holds, so dropping a header's first image at once would hand its
     // number, and with it its wp:docPr id, to the second.
     Dictionary<string, string>? moved;

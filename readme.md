@@ -3,7 +3,7 @@
 [![Build status](https://github.com/Papyrine/Parchment/actions/workflows/build.yml/badge.svg)](https://github.com/Papyrine/Parchment/actions/workflows/build.yml)
 [![NuGet Status](https://img.shields.io/nuget/v/Parchment.svg?label=Parchment)](https://www.nuget.org/packages/Parchment/)
 
-Parchment is a Word (.docx) document generation library with two complementary rendering modes. It combines a .NET data model with either a docx template (token replacement, loops, conditionals) or a markdown template (full content rendering), both driven by [liquid](https://shopify.github.io/liquid/) via [Fluid](https://github.com/sebastienros/fluid). Markdown is parsed with [Markdig](https://github.com/xoofx/markdig); HTML chunks are converted via [OpenXmlHtml](https://github.com/Papyrine/OpenXmlHtml).
+Parchment is a Word (.docx) document generation library with two complementary rendering modes. It combines a .NET data model with either a docx template (token replacement, loops, conditionals) or a markdown template (full content rendering), both driven by [liquid](https://shopify.github.io/liquid/) via [Fluid](https://github.com/sebastienros/fluid). Markdown is parsed with [Markdig](https://github.com/xoofx/markdig); HTML chunks are converted via [OfficeOpenXml.Html](https://github.com/Papyrine/OfficeOpenXml/blob/main/docs/Html.md).
 
 **See [Milestones](../../milestones?state=closed) for release notes.**
 
@@ -175,7 +175,7 @@ A model property can return any of the following. Type it as the one it returns 
 
 - A plain `string` (or any value Fluid stringifies) — plain text substitution. This is the default when the property is typed as `string` directly; assigning a string to a `TokenValue` property goes through the same path via the implicit conversion.
 - `new MarkdownToken(string)` — the value is rendered as markdown via Markdig and spliced into the host paragraph.
-- `new HtmlToken(string)` — the value is converted from HTML (via [OpenXmlHtml](https://github.com/Papyrine/OpenXmlHtml)) and spliced into the host paragraph.
+- `new HtmlToken(string)` — the value is converted from HTML (via [OfficeOpenXml.Html](https://github.com/Papyrine/OfficeOpenXml/blob/main/docs/Html.md)) and spliced into the host paragraph.
 - `new OpenXmlToken(Func<IOpenXmlContext, IEnumerable<OpenXmlElement>>)` — the callback emits raw OpenXML elements. Useful for rich tables, generated charts, custom-styled lists.
 - `new MutateToken(Action<Paragraph, IOpenXmlContext>)` — the callback receives the host paragraph and mutates it in place. The token text is cleared before the callback runs. Useful for adding runs with custom formatting, injecting bookmarks, or tweaking paragraph properties while preserving the original paragraph.
 
@@ -882,7 +882,7 @@ Reference the property with a solo `{{ LinesTable }}` token (it must sit alone i
 
 ### Html and Markdown properties
 
-Mark a `string` property with `[Html]` or `[Markdown]` (any attribute named `HtmlAttribute` / `MarkdownAttribute`, or `[StringSyntax("html")]` / `[StringSyntax("markdown")]`) and the matching `{{ ... }}` substitution is rendered as a structurally-replaced block of Word content instead of raw text. Html runs through the `OpenXmlHtml` converter; markdown runs through the same Markdig pipeline used by the full markdown template flow.
+Mark a `string` property with `[Html]` or `[Markdown]` (any attribute named `HtmlAttribute` / `MarkdownAttribute`, or `[StringSyntax("html")]` / `[StringSyntax("markdown")]`) and the matching `{{ ... }}` substitution is rendered as a structurally-replaced block of Word content instead of raw text. Html runs through the `OfficeOpenXml.Html` converter; markdown runs through the same Markdig pipeline used by the full markdown template flow.
 
 **Both flows read the annotation.** A docx template resolves it per token at render time; a markdown template rewrites the token to carry `| html` or `| markdown` at registration, which is what exempts it from [escaping](#bound-values-are-escaped). Either way the format is declared once, on the member, rather than at every site that renders it. The annotation applies to a member reached from the model root — an annotated member of a loop item is not resolved in either flow — and only to a token that is a plain member access, per [`PARCH010`](#parch010--html--markdown-token-with-filters-or-complex-expression). In a markdown template it applies to the body; a style source's header or footer binds substitutions, loops and conditionals only. An `[Html]` member in a markdown template also inherits that filter's rule that the token be alone in its block, since its value replaces the block it converts into.
 
@@ -1757,7 +1757,7 @@ Emphasis is the only inline markdown that can carry a style, so it is the only o
 Delivery Goal <span class="Heading3-lightChar">[Required]</span>
 ```
 
-The class becomes the `RunStyle` for every run the span encloses, nested spans resolve innermost-first, and a span with no class styles nothing. A run takes one character style, so where several apply to the same text the one on emphasis wins, then a span's class, then one on inline code, then the link's (`Hyperlink` unless the link names its own) — whichever of them encloses the other. Only the class is read: an inline `style` attribute is ignored here, unlike a span inside an html *block*, which [OpenXmlHtml](https://github.com/Papyrine/OpenXmlHtml) renders in full.
+The class becomes the `RunStyle` for every run the span encloses, nested spans resolve innermost-first, and a span with no class styles nothing. A run takes one character style, so where several apply to the same text the one on emphasis wins, then a span's class, then one on inline code, then the link's (`Hyperlink` unless the link names its own) — whichever of them encloses the other. Only the class is read: an inline `style` attribute is ignored here, unlike a span inside an html *block*, which [OfficeOpenXml.Html](https://github.com/Papyrine/OfficeOpenXml/blob/main/docs/Html.md) renders in full.
 
 A list takes it on its own line, and it applies to every item. A style on an individual item wins over one on the list. Without either, items keep the built-in `ListParagraph`:
 
@@ -1933,7 +1933,7 @@ HTML comment blocks (`<!-- ... -->`) are dropped during rendering rather than pa
 Body text follows the heading.
 ```
 
-Only standalone comment *blocks* are removed; inline HTML, scripts, styles, and any other HTML constructs render normally via [OpenXmlHtml](https://github.com/Papyrine/OpenXmlHtml).
+Only standalone comment *blocks* are removed; inline HTML, scripts, styles, and any other HTML constructs render normally via [OfficeOpenXml.Html](https://github.com/Papyrine/OfficeOpenXml/blob/main/docs/Html.md).
 
 
 ## Images
@@ -1948,7 +1948,7 @@ Pictures placed directly in the `.docx` template (Word's Insert &rarr; Picture, 
 
 ### `<img>` inside HTML and markdown `![alt](url)`
 
-`<img>` tags (in an `[Html]` property, an HTML block inside a markdown template, or inline HTML inside a `[Markdown]` property) and markdown `![alt](url)` syntax both delegate to [OpenXmlHtml](https://github.com/Papyrine/OpenXmlHtml)'s `ImageResolver`. The same resolution table applies to both:
+`<img>` tags (in an `[Html]` property, an HTML block inside a markdown template, or inline HTML inside a `[Markdown]` property) and markdown `![alt](url)` syntax both delegate to [OfficeOpenXml.Html](https://github.com/Papyrine/OfficeOpenXml/blob/main/docs/Html.md)'s `ImageResolver`. The same resolution table applies to both:
 
 | `src` / `url` value | Result |
 | --- | --- |
@@ -1965,14 +1965,14 @@ By default, `TemplateStore` exposes `LocalImages = ImagePolicy.AllowAll()` and `
 ```cs
 var store = new TemplateStore
 {
-    LocalImages = OpenXmlHtml.ImagePolicy.SafeDirectories("C:/assets/branding"),
-    WebImages = OpenXmlHtml.ImagePolicy.Deny()
+    LocalImages = OfficeOpenXml.Html.ImagePolicy.SafeDirectories("C:/assets/branding"),
+    WebImages = OfficeOpenXml.Html.ImagePolicy.Deny()
 };
 ```
 <sup><a href='/src/Parchment.Tests/Markdown/MarkdownFlowTests.cs#L1088-L1096' title='Snippet source file'>snippet source</a> | <a href='#snippet-ImagePolicies' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
-The `ImagePolicy` type is OpenXmlHtml's — `Deny`, `AllowAll`, `SafeDomains(...)`, `SafeDirectories(...)`, `Filter(predicate)`. See [OpenXmlHtml's image-policy docs](https://github.com/Papyrine/OpenXmlHtml#image-policy) for the full surface.
+The `ImagePolicy` type is OfficeOpenXml.Html's — `Deny`, `AllowAll`, `SafeDomains(...)`, `SafeDirectories(...)`, `Filter(predicate)`. See [OfficeOpenXml.Html's image-policy docs](https://github.com/Papyrine/OfficeOpenXml/blob/main/docs/Html.md#remote-images) for the full surface.
 
 Determinism holds as long as the bytes at the resolved source don't change between renders. Enabling `WebImages` couples render output to network state — if reproducibility matters, materialize web URLs into the model (or use `ImagePolicy.Deny()` for `WebImages`) before rendering.
 
@@ -1998,14 +1998,14 @@ public partial class BrandKit
 <sup><a href='/src/Parchment.Tests/Docx/TokenOverrideTests.cs#L292-L301' title='Snippet source file'>snippet source</a> | <a href='#snippet-ImageTokenModel' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
 
-Word's `Drawing` element conflicts with the `DocumentFormat.OpenXml.Drawing` namespace, so namespace aliases keep the construction code readable:
+Word's `Drawing` element conflicts with the `OfficeOpenXml.Drawing` namespace, so namespace aliases keep the construction code readable:
 
 <!-- snippet: ImageTokenAliases -->
 <a id='snippet-ImageTokenAliases'></a>
 ```cs
-using A = DocumentFormat.OpenXml.Drawing;
-using PIC = DocumentFormat.OpenXml.Drawing.Pictures;
-using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
+using A = OfficeOpenXml.Drawing;
+using PIC = OfficeOpenXml.Drawing.Pictures;
+using DW = OfficeOpenXml.Drawing.Wordprocessing;
 ```
 <sup><a href='/src/Parchment.Tests/Docx/TokenOverrideTests.cs#L1-L5' title='Snippet source file'>snippet source</a> | <a href='#snippet-ImageTokenAliases' title='Start of snippet'>anchor</a></sup>
 <!-- endSnippet -->
@@ -2813,10 +2813,10 @@ The model has no name of its own inside a template either. Its members are the r
 ## Benchmarks
 
 ``` ini
-BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8328)
+BenchmarkDotNet v0.15.8, Windows 11 (10.0.26300.10253)
 AMD Ryzen 9 5900X 3.70GHz, 1 CPU, 24 logical and 12 physical cores
 .NET SDK 11.0.101
-  [Host] : .NET 10.0.7 (10.0.7, 10.0.726.21808), X64 RyuJIT x86-64-v3
+  [Host] : .NET 11.0.1 (11.0.1, 11.0.126.57004), X64 RyuJIT x86-64-v3
 ```
 
 
@@ -2824,9 +2824,9 @@ AMD Ryzen 9 5900X 3.70GHz, 1 CPU, 24 logical and 12 physical cores
 
 | Method | Mean | Allocated |
 |---|---|---|
-| RegisterFromMemoryStream | 0.25 ms | 193 KB |
-| RegisterFromBufferedStream | 0.25 ms | 191 KB |
-| RegisterFromFilePath | 0.33 ms | 191 KB |
+| RegisterFromMemoryStream | 0.18 ms | 161 KB |
+| RegisterFromBufferedStream | 0.18 ms | 161 KB |
+| RegisterFromFilePath | 0.35 ms | 162 KB |
 
 
 ### Rendering
@@ -2835,12 +2835,12 @@ ItemCount varies the number of loop iterations (line items for docx, findings/ac
 
 | Method | ItemCount | Mean | Allocated |
 |---|---|---|---|
-| DocxTemplate | 3 | 0.24 ms | 180 KB |
-| MarkdownTemplate | 3 | 0.54 ms | 372 KB |
-| DocxTemplate | 50 | 0.41 ms | 295 KB |
-| MarkdownTemplate | 50 | 1.04 ms | 771 KB |
-| DocxTemplate | 500 | 1.98 ms | 1,444 KB |
-| MarkdownTemplate | 500 | 6.86 ms | 4,549 KB |
+| DocxTemplate | 3 | 0.13 ms | 139 KB |
+| MarkdownTemplate | 3 | 0.32 ms | 233 KB |
+| DocxTemplate | 50 | 0.25 ms | 234 KB |
+| MarkdownTemplate | 50 | 0.62 ms | 529 KB |
+| DocxTemplate | 500 | 1.37 ms | 1,202 KB |
+| MarkdownTemplate | 500 | 3.62 ms | 3,225 KB |
 
 
 ### Loops
@@ -2849,9 +2849,9 @@ A pure-loop docx template (`{% for line in Lines %}{{ line.Description }}: {{ li
 
 | Method | LoopItems | Mean | Allocated |
 |---|---|---|---|
-| RenderLoop | 10 | 0.21 ms | 181 KB |
-| RenderLoop | 100 | 0.55 ms | 409 KB |
-| RenderLoop | 1000 | 3.85 ms | 2,669 KB |
+| RenderLoop | 10 | 0.13 ms | 146 KB |
+| RenderLoop | 100 | 0.33 ms | 337 KB |
+| RenderLoop | 1000 | 2.53 ms | 2,252 KB |
 
 Run benchmarks with:
 
@@ -2866,7 +2866,7 @@ Rendering the same template with the same model produces a byte-identical output
 
 Zip entry timestamps are pinned to a stable date (2020-01-01) rather than taken from the clock. Entries cloned from the registration snapshot keep their stamps through a save, but a part added during the render — the settings part, a numbering part for a list, an image — would otherwise carry the wall-clock time at the zip format's 2-second resolution. Without the pin, byte-identity held only for renders landing inside the same 2-second window, and never across days.
 
-Relationship ids are assigned rather than random: a part or relationship added during registration or render (settings, numbering, document properties, an image from `AddImagePart`, a markdown link) gets a fixed or sequential id that steps past the ids the template already uses. Markdown links to the same target share one relationship. A hyperlink inside `[Html]` content is covered too: OpenXmlHtml assigns its relationship a deterministic id. One exception remains: a hyperlink to a url inside an Excelsior table cell is given a random relationship id by Excelsior, so a document containing one is not byte-identical between renders.
+Relationship ids are assigned rather than random: a part or relationship added during registration or render (settings, numbering, document properties, an image from `AddImagePart`, a markdown link) gets a fixed or sequential id that steps past the ids the template already uses. Markdown links to the same target share one relationship. A hyperlink inside `[Html]` content is covered too: OfficeOpenXml.Html assigns its relationship a deterministic id. One exception remains: a hyperlink to a url inside an Excelsior table cell is given a random relationship id by Excelsior, so a document containing one is not byte-identical between renders.
 
 Date tokens do not read the rendering machine's time zone. A bare date token prints the way liquid prints a Ruby `Time`, with its wall clock and offset. A `DateTime` of `Kind` `Unspecified` prints its own wall-clock value at offset zero: `new DateTime(2026, 3, 1, 13, 5, 9)` in `{{ When }}` is `2026-03-01 13:05:09 +0000` on every machine, and `%z` in a `date` filter format reports `+0000`. A `Utc` one prints the same wall clock as `2026-03-01 13:05:09 UTC`. A `DateTimeOffset` prints its own wall clock and offset (`2026-03-01 13:05:09 +0500`), as a bare token and through `date` with a format. A `DateOnly` prints as `2026-03-01`. A string or a unix timestamp handed to the `date` filter is read as UTC. Two inputs remain machine-dependent by nature and fall outside the guarantee: a `DateTime` of `Kind` `Local` is an instant on the machine that built it, so it prints with that machine's offset, bare or through a `date` format; and `"now"` / `"today"` passed to the `date` filter read the machine's clock at render time, in UTC. Convert a `Local` value with `ToUniversalTime()` or `DateTime.SpecifyKind` before binding, and put the render time on the model, where the output has to be reproducible.
 

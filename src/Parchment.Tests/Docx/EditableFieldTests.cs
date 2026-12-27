@@ -1,5 +1,5 @@
-using W14 = DocumentFormat.OpenXml.Office2010.Word;
-using SdtLock = DocumentFormat.OpenXml.Wordprocessing.Lock;
+using W14 = OfficeOpenXml.Office2010.Word;
+using SdtLock = OfficeOpenXml.Wordprocessing.Lock;
 // ReSharper disable PartialTypeWithSinglePart
 
 public partial class EditableFieldTests
@@ -2453,7 +2453,7 @@ public partial class EditableFieldTests
     [Test]
     public async Task HtmlEditableTabRoundTrips()
     {
-        // The bare character would fold to a space in html, so a tab is the span OpenXmlHtml
+        // The bare character would fold to a space in html, so a tab is the span OfficeOpenXml.Html
         // renders as w:tab — and what it renders has to extract as the same span again.
         const string html = "<p>left<span style=\"white-space:pre\">&#9;</span>right</p>";
         var model = new EditableArticle

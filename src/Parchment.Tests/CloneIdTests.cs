@@ -1,4 +1,4 @@
-using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
+using DW = OfficeOpenXml.Drawing.Wordprocessing;
 
 // ReSharper disable PartialTypeWithSinglePart
 /// <summary>
@@ -648,7 +648,7 @@ public partial class CloneIdTests
     // A text box as Word writes one: the drawing in the choice, vml in the fallback.
     static string TextBox(uint id) =>
         "<w:r><mc:AlternateContent><mc:Choice Requires=\"wps\">" +
-        $"<w:drawing><wp:inline><wp:extent cx=\"100\" cy=\"100\"/><wp:docPr id=\"{id}\" name=\"box\"/><a:graphic><a:graphicData uri=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\"><wps:wsp><wps:spPr/><wps:txbx><w:txbxContent><w:p>{Run("boxed")}</w:p></w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing>" +
+        $"<w:drawing><wp:inline><wp:extent cx=\"100\" cy=\"100\"/><wp:docPr id=\"{id}\" name=\"box\"/><a:graphic><a:graphicData uri=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\"><wps:wsp><wps:cNvSpPr txBox=\"1\"/><wps:spPr/><wps:txbx><w:txbxContent><w:p>{Run("boxed")}</w:p></w:txbxContent></wps:txbx><wps:bodyPr/></wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing>" +
         $"</mc:Choice><mc:Fallback><w:pict><v:shape><v:textbox><w:txbxContent><w:p>{Run("boxed")}</w:p></w:txbxContent></v:textbox></v:shape></w:pict></mc:Fallback></mc:AlternateContent></w:r>";
 
     static string Control(int id, string content) =>

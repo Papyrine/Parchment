@@ -63,7 +63,7 @@ class LinkInlineRenderer :
 
     // A destination no relationship can point at — one that is not a url at all, or a relative one,
     // which has nothing to be relative to here — leaves the link as its text followed by the
-    // destination in parentheses, so the reader still has both. This is what OpenXmlHtml writes for
+    // destination in parentheses, so the reader still has both. This is what OfficeOpenXml.Html writes for
     // an <a href> it cannot resolve. Text that already is the destination is not repeated.
     static void WriteUnlinked(OpenXmlMarkdownRenderer renderer, LinkInline inline, string url)
     {
@@ -132,7 +132,7 @@ class LinkInlineRenderer :
         renderer.AddRun(hyperlink);
     }
 
-    // Synthesize an <img> tag and delegate to OpenXmlHtml so drawing/blip plumbing — including
+    // Synthesize an <img> tag and delegate to OfficeOpenXml.Html so drawing/blip plumbing — including
     // data: URIs, file paths, and http(s) sources — is resolved by ImageResolver in one place.
     static void WriteImage(OpenXmlMarkdownRenderer renderer, LinkInline inline)
     {

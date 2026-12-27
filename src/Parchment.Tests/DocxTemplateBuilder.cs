@@ -1,4 +1,4 @@
-using Kit = OpenXmlKit.Word;
+using Kit = OfficeOpenXml.Word;
 
 /// <summary>
 /// Builds simple docx templates in-memory for test fixtures. The single <c>content</c> string is
@@ -6,7 +6,7 @@ using Kit = OpenXmlKit.Word;
 /// paragraphs. Paragraph text may include liquid tokens.
 /// </summary>
 /// <remarks>
-/// OpenXmlKit supplies the package and the styles; the body content and the section stay raw on
+/// OfficeOpenXml.Word supplies the package and the styles; the body content and the section stay raw on
 /// purpose, so what this produces is byte-for-byte what it always did. The build API would have
 /// been an improvement to read and a change to the fixtures — a newline inside a <c>w:t</c> would
 /// become a <c>w:br</c>, a table would gain the trailing paragraph Word wants after one — and a

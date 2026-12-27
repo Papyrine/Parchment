@@ -803,7 +803,7 @@ public class EditableFieldGeneratorTests
         yield return () => new SdtContentDate();
         yield return () => new SdtContentDropDownList();
         yield return () => new SdtContentComboBox();
-        yield return () => new DocumentFormat.OpenXml.Office2010.Word.SdtContentCheckBox();
+        yield return () => new OfficeOpenXml.Office2010.Word.SdtContentCheckBox();
         yield return () => new SdtContentPicture();
     }
 

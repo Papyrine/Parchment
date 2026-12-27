@@ -331,7 +331,7 @@ public partial class FormatAttributeTests
     public async Task MarkdownWithNestedHtml_RendersInlineAndBlockHtmlAsRealFormatting()
     {
         // Inline HTML tags (<em>, <strong>, ...) push/pop RunProperties via HtmlInlineRenderer so
-        // the enclosed text picks up Italic/Bold. Block HTML dispatches through OpenXmlHtml so
+        // the enclosed text picks up Italic/Bold. Block HTML dispatches through OfficeOpenXml.Html so
         // <strong> inside a <div> becomes a real Bold run. Neither set of tags survives as
         // literal text in the rendered docx.
         using var template = DocxTemplateBuilder.Build("{{ Body }}");
@@ -1122,7 +1122,7 @@ public partial class FormatAttributeTests
             using var template = DocxTemplateBuilder.Build("{{ Body }}");
             var store = new TemplateStore
             {
-                LocalImages = OpenXmlHtml.ImagePolicy.Deny()
+                LocalImages = OfficeOpenXml.Html.ImagePolicy.Deny()
             };
             store.RegisterDocxTemplate<HtmlDoc>(template);
 

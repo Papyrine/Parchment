@@ -11,7 +11,7 @@
     <PackageReference Include="ProjectFiles" PrivateAssets="all" />
     <PackageReference Include="TUnit" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="OfficeOpenXml" />
     <!-- The nupkg the local feed in nuget.config serves this project, which is also the file that
          gets published. AnalyzerPackagingTests reads the analyzer builds inside it. -->
     <AssemblyMetadata Include="ParchmentPackage"

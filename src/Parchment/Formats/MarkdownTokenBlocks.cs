@@ -5,7 +5,7 @@
 /// <remarks>
 /// <para>
 /// The docx flow turns the value into an <c>HtmlToken</c> and hands it to
-/// <c>OpenXmlHtml.WordHtmlConverter</c>, so what comes out is decided by html rules. A markdown
+/// <c>OfficeOpenXml.Html.WordHtmlConverter</c>, so what comes out is decided by html rules. A markdown
 /// template renders liquid to text first, so a value written straight into that text is not html
 /// yet — it is source that Markdig will classify. That classification is not the same thing:
 /// <c>&lt;span&gt;a *b* c&lt;/span&gt;</c> written into markdown emits the span as literal text and

@@ -1,5 +1,5 @@
-using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
-using StringValue = DocumentFormat.OpenXml.StringValue;
+using DW = OfficeOpenXml.Drawing.Wordprocessing;
+using StringValue = OfficeOpenXml.StringValue;
 
 /// <summary>
 /// Per-render allocator for the ids a copy of template content cannot share with what it was

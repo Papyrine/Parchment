@@ -1,4 +1,4 @@
-using V = DocumentFormat.OpenXml.Vml;
+using V = OfficeOpenXml.Vml;
 
 // A text box's paragraphs are nested inside the paragraph the box is anchored in. The generator
 // reads each as its own paragraph, the same as the runtime scanner does.

@@ -6,7 +6,7 @@ global using System.Threading.Tasks;
 
 global using System.Text;
 
-global using DocumentFormat.OpenXml;
-global using DocumentFormat.OpenXml.Packaging;
-global using DocumentFormat.OpenXml.Wordprocessing;
+global using OfficeOpenXml;
+global using OfficeOpenXml.Packaging;
+global using OfficeOpenXml.Wordprocessing;
 global using Parchment;

@@ -1,5 +1,5 @@
-using W14 = DocumentFormat.OpenXml.Office2010.Word;
-using SdtLock = DocumentFormat.OpenXml.Wordprocessing.Lock;
+using W14 = OfficeOpenXml.Office2010.Word;
+using SdtLock = OfficeOpenXml.Wordprocessing.Lock;
 
 /// <summary>
 /// Builds the inline element triple for one editable field:

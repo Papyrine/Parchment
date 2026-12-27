@@ -1,4 +1,4 @@
-using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
+using DW = OfficeOpenXml.Drawing.Wordprocessing;
 
 /// <summary>
 /// What a template already holds of the ids a copy of its content cannot share, read at

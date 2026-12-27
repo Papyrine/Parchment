@@ -9,9 +9,9 @@ global using System.Collections.Immutable;
 global using System.Text;
 global using System.Threading;
 
-global using DocumentFormat.OpenXml;
-global using DocumentFormat.OpenXml.Packaging;
-global using DocumentFormat.OpenXml.Wordprocessing;
+global using OfficeOpenXml;
+global using OfficeOpenXml.Packaging;
+global using OfficeOpenXml.Wordprocessing;
 
 global using System.Diagnostics.CodeAnalysis;
 global using System.Runtime.Loader;

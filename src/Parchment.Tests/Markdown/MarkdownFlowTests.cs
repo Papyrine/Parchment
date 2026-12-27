@@ -359,7 +359,7 @@ public partial class MarkdownFlowTests
             using var styleSource = DocxTemplateBuilder.Build();
             var store = new TemplateStore
             {
-                LocalImages = OpenXmlHtml.ImagePolicy.Deny()
+                LocalImages = OfficeOpenXml.Html.ImagePolicy.Deny()
             };
             store.RegisterMarkdownTemplate<ImageModel>(markdown, styleSource);
 
@@ -1080,7 +1080,7 @@ public partial class TokenModel
         Convert.FromBase64String(
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNgAAIAAAUAAeImBZsAAAAASUVORk5CYII=");
 
-    // The policies are OpenXmlHtml's and belong to the store, so they cover every template
+    // The policies are OfficeOpenXml.Html's and belong to the store, so they cover every template
     // registered on it rather than being decided per render.
     [Test]
     public async Task ImagePoliciesAreSetOnTheStore()
@@ -1089,8 +1089,8 @@ public partial class TokenModel
 
         var store = new TemplateStore
         {
-            LocalImages = OpenXmlHtml.ImagePolicy.SafeDirectories("C:/assets/branding"),
-            WebImages = OpenXmlHtml.ImagePolicy.Deny()
+            LocalImages = OfficeOpenXml.Html.ImagePolicy.SafeDirectories("C:/assets/branding"),
+            WebImages = OfficeOpenXml.Html.ImagePolicy.Deny()
         };
 
         #endregion

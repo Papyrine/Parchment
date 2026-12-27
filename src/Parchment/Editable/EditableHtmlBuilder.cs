@@ -3,7 +3,7 @@
 /// <c>w:sdt</c> — no kind element, which is what Word treats as rich text) carries the dotted
 /// model path as its <c>w:tag</c> (the round-trip key). A perm range (edGrp="everyone") punches
 /// an editable exception through the document's read-only protection — the block-level analogue
-/// of <see cref="EditableFieldBuilder"/>. Rendered HTML blocks (from OpenXmlHtml's
+/// of <see cref="EditableFieldBuilder"/>. Rendered HTML blocks (from OfficeOpenXml.Html's
 /// <c>WordHtmlConverter</c>) are moved into the control's <c>sdtContent</c>; an empty value
 /// renders the grey placeholder paragraph.
 ///

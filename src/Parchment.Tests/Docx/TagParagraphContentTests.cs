@@ -1,4 +1,4 @@
-using V = DocumentFormat.OpenXml.Vml;
+using V = OfficeOpenXml.Vml;
 
 // A block tag paragraph is removed and the host of a solo structural token is replaced, and both
 // are recognised by their text alone. These pin that only the tag or the token goes: a section

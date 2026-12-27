@@ -1,5 +1,5 @@
-using DocumentFormat.OpenXml.VariantTypes;
-using CustomProps = DocumentFormat.OpenXml.CustomProperties;
+using OfficeOpenXml.VariantTypes;
+using CustomProps = OfficeOpenXml.CustomProperties;
 
 /// <summary>
 /// Applies a <see cref="WordDocumentProperties"/> to a rendered document: core properties to

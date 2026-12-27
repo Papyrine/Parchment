@@ -287,7 +287,7 @@ static class EditableTokenValidator
                     return "drop-down list";
                 case SdtContentComboBox:
                     return "combo box";
-                case DocumentFormat.OpenXml.Office2010.Word.SdtContentCheckBox:
+                case OfficeOpenXml.Office2010.Word.SdtContentCheckBox:
                     return "checkbox";
                 case SdtContentPicture:
                     return "picture";

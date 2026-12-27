@@ -9,10 +9,9 @@ global using BenchmarkDotNet.Diagnosers;
 global using BenchmarkDotNet.Jobs;
 global using BenchmarkDotNet.Running;
 global using BenchmarkDotNet.Toolchains.InProcess.Emit;
-global using DocumentFormat.OpenXml;
-global using XmlChars = OpenXmlKit.XmlChars;
-global using DocumentFormat.OpenXml.Packaging;
-global using DocumentFormat.OpenXml.Wordprocessing;
+global using OfficeOpenXml;
+global using OfficeOpenXml.Packaging;
+global using OfficeOpenXml.Wordprocessing;
 
 global using Parchment;
 global using ParchmentSample;

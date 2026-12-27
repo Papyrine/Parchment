@@ -1,6 +1,6 @@
-using A = DocumentFormat.OpenXml.Drawing;
-using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
-using PIC = DocumentFormat.OpenXml.Drawing.Pictures;
+using A = OfficeOpenXml.Drawing;
+using DW = OfficeOpenXml.Drawing.Wordprocessing;
+using PIC = OfficeOpenXml.Drawing.Pictures;
 
 // ReSharper disable PartialTypeWithSinglePart
 /// <summary>
@@ -133,7 +133,7 @@ public partial class NonBodyPartRelationshipTests
         await AssertSound(doc);
     }
 
-    // Two html images in the one header: OpenXmlHtml numbers each drawing from the images the main
+    // Two html images in the one header: OfficeOpenXml.Html numbers each drawing from the images the main
     // part holds, so the second still has to come out with an id of its own.
     [Test]
     public async Task ImageBelongsToThePartHoldingTheToken()
@@ -275,7 +275,7 @@ public partial class NonBodyPartRelationshipTests
                 }),
             new()
             {
-                // OpenXmlHtml adds this to the main part as rLink, the id the template's link has.
+                // OfficeOpenXml.Html adds this to the main part as rLink, the id the template's link has.
                 Html = """<p><a href="https://example.com/a">the site</a></p>""",
                 Mutation = new MutateToken((paragraph, context) =>
                 {
@@ -343,8 +343,8 @@ public partial class NonBodyPartRelationshipTests
         await AssertSound(doc);
     }
 
-    // OpenXmlHtml names its first link rLink on the main part. A header that arrives owning an
-    // rLink of its own - a template OpenXmlHtml wrote, say - keeps it, and keeps its target.
+    // OfficeOpenXml.Html names its first link rLink on the main part. A header that arrives owning an
+    // rLink of its own - a template OfficeOpenXml.Html wrote, say - keeps it, and keeps its target.
     [Test]
     public async Task RelationshipTheTemplateHoldsUnderTheSameIdIsLeftAlone()
     {

@@ -2,7 +2,7 @@ namespace Parchment;
 
 /// <summary>
 /// Narrow context passed to <see cref="OpenXmlToken"/> render delegates. Kept intentionally
-/// small so the public API does not lock users to a specific DocumentFormat.OpenXml version.
+/// small so the public API does not lock users to a specific OfficeOpenXml version.
 /// </summary>
 public interface IOpenXmlContext
 {

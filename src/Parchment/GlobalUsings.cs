@@ -17,12 +17,9 @@ global using System.Threading.Tasks;
 global using System.Xml;
 global using System.Xml.Linq;
 
-global using DocumentFormat.OpenXml;
-// Only XmlChars is wanted, and OpenXmlKit.Word is deliberately not imported: it owns Paragraph,
-// Run, Table and Style, which are already spoken for here.
-global using XmlChars = OpenXmlKit.XmlChars;
-global using DocumentFormat.OpenXml.Packaging;
-global using DocumentFormat.OpenXml.Wordprocessing;
+global using OfficeOpenXml;
+global using OfficeOpenXml.Packaging;
+global using OfficeOpenXml.Wordprocessing;
 global using Excelsior;
 global using Fluid;
 global using Fluid.Accessors;
@@ -42,6 +39,6 @@ global using Markdig.Syntax.Inlines;
 
 global using Microsoft.Extensions.Logging;
 global using Microsoft.Extensions.Logging.Abstractions;
-global using OpenXmlHtml;
+global using OfficeOpenXml.Html;
 global using Parchment;
 global using Parchment.Generated;

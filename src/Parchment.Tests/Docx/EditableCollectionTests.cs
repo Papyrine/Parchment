@@ -1,5 +1,5 @@
-using W14 = DocumentFormat.OpenXml.Office2010.Word;
-using W15 = DocumentFormat.OpenXml.Office2013.Word;
+using W14 = OfficeOpenXml.Office2010.Word;
+using W15 = OfficeOpenXml.Office2013.Word;
 // ReSharper disable PartialTypeWithSinglePart
 
 public partial class EditableCollectionTests
@@ -1150,7 +1150,7 @@ public partial class EditableCollectionTests
                 continue;
             }
 
-            properties.GetFirstChild<DocumentFormat.OpenXml.Wordprocessing.Lock>()!.InsertAfterSelf(new ShowingPlaceholder());
+            properties.GetFirstChild<OfficeOpenXml.Wordprocessing.Lock>()!.InsertAfterSelf(new ShowingPlaceholder());
             SetPlaceholderText(control, "     ");
         }
 

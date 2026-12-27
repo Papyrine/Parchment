@@ -1,5 +1,5 @@
 // Html met on the markdown side is converted with the render's numbering session, which carries
-// OpenXmlHtml's next id from one conversion to the next instead of having it read the numbering
+// OfficeOpenXml.Html's next id from one conversion to the next instead of having it read the numbering
 // part every time. These hold the ids to what a read of the part gives.
 public partial class NumberingIdTests
 {

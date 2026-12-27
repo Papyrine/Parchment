@@ -1,4 +1,4 @@
-using M = DocumentFormat.OpenXml.Math;
+using M = OfficeOpenXml.Math;
 
 /// <summary>
 /// What a paragraph carries besides its text.

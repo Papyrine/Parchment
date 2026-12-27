@@ -46,7 +46,7 @@ public partial class UnusableLinkTests
         await Assert.That(new OpenXmlValidator(FileFormatVersions.Microsoft365).Validate(document).Any()).IsFalse();
     }
 
-    // The text followed by the destination in parentheses, which is what OpenXmlHtml writes for an
+    // The text followed by the destination in parentheses, which is what OfficeOpenXml.Html writes for an
     // <a href> it cannot resolve.
     [Test]
     public async Task TextIsFollowedByTheDestination()
@@ -148,7 +148,7 @@ public partial class UnusableLinkTests
         await Assert.That(mainPart.Document.InnerText).IsEqualTo("See http://[bad now");
     }
 
-    // An image source goes through OpenXmlHtml rather than a hyperlink relationship.
+    // An image source goes through OfficeOpenXml.Html rather than a hyperlink relationship.
     [Test]
     public async Task ImageWithUnusableSourceDoesNotThrow()
     {

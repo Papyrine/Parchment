@@ -14,7 +14,7 @@ class WordNumberingState(MainDocumentPart mainPart)
     // nextNumId when the session was last handed out. It moves with every list numbered here.
     int htmlSessionNumId;
 
-    // A session carries OpenXmlHtml's next id from one conversion to the next, and it reads the
+    // A session carries OfficeOpenXml.Html's next id from one conversion to the next, and it reads the
     // part again only when the part no longer ends with the element the session left there. That
     // says where the last definition was written, not whether one was, so it is not left to the
     // session to notice an id taken here: after one, the next conversion is handed a session that
@@ -39,10 +39,10 @@ class WordNumberingState(MainDocumentPart mainPart)
     }
 
     /// <summary>
-    /// Converts html, whose lists are numbered by OpenXmlHtml rather than by this class.
+    /// Converts html, whose lists are numbered by OfficeOpenXml.Html rather than by this class.
     /// </summary>
     /// <remarks>
-    /// OpenXmlHtml finds a free id by reading the numbering part and writes its definitions straight
+    /// OfficeOpenXml.Html finds a free id by reading the numbering part and writes its definitions straight
     /// into it. The counters here are read from the part once and counted on from there, so they
     /// know nothing of those: the next markdown list was handed an id an html list already held, and
     /// Word drew both lists from whichever definition it found first - an html ol with bullets, a
@@ -72,7 +72,7 @@ class WordNumberingState(MainDocumentPart mainPart)
     /// template.
     /// </summary>
     /// <remarks>
-    /// Without a session OpenXmlHtml reads every definition and instance in the part to find a free
+    /// Without a session OfficeOpenXml.Html reads every definition and instance in the part to find a free
     /// id, on every conversion, so a document of N html blocks read 1 + 2 + ... + N of them. The
     /// session carries the id across. It would also carry the bullet definition, which these
     /// conversions have never shared - each html block holding a ul writes one of its own - so that
@@ -108,7 +108,7 @@ class WordNumberingState(MainDocumentPart mainPart)
     }
 
     // The element a new instance follows. All the schema allows after the instances is the
-    // w:numIdMacAtCleanup Word for Mac writes. OpenXmlHtml appends past it, which makes its instance
+    // w:numIdMacAtCleanup Word for Mac writes. OfficeOpenXml.Html appends past it, which makes its instance
     // the last child; one written in schema order would sit before it, so that is looked at too.
     // Stepping back walks the part, which only a part still ending that way pays for.
     OpenXmlElement? LastInstance()

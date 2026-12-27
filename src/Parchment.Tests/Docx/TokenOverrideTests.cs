@@ -1,7 +1,7 @@
 ﻿// begin-snippet: ImageTokenAliases
-using A = DocumentFormat.OpenXml.Drawing;
-using PIC = DocumentFormat.OpenXml.Drawing.Pictures;
-using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
+using A = OfficeOpenXml.Drawing;
+using PIC = OfficeOpenXml.Drawing.Pictures;
+using DW = OfficeOpenXml.Drawing.Wordprocessing;
 // end-snippet
 // ReSharper disable PartialTypeWithSinglePart
 

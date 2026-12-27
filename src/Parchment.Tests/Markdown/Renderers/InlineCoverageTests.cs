@@ -133,7 +133,7 @@ public class InlineCoverageTests
             mainPart,
             mainPart,
             new(mainPart),
-            new(OpenXmlHtml.ImagePolicy.Deny(), OpenXmlHtml.ImagePolicy.Deny()),
+            new(OfficeOpenXml.Html.ImagePolicy.Deny(), OfficeOpenXml.Html.ImagePolicy.Deny()),
             new());
 
         renderer.Render(image);

@@ -1,5 +1,5 @@
-using CustomProps =DocumentFormat.OpenXml.CustomProperties;
-using ExtendedProps = DocumentFormat.OpenXml.ExtendedProperties;
+using CustomProps =OfficeOpenXml.CustomProperties;
+using ExtendedProps = OfficeOpenXml.ExtendedProperties;
 // ReSharper disable PartialTypeWithSinglePart
 
 public partial class DocumentPropertiesTests
@@ -23,7 +23,7 @@ public partial class DocumentPropertiesTests
             var custom = doc.AddCustomFilePropertiesPart();
             custom.Properties = new(
                 new CustomProps.CustomDocumentProperty(
-                    new DocumentFormat.OpenXml.VariantTypes.VTLPWSTR("legislation;bills"))
+                    new OfficeOpenXml.VariantTypes.VTLPWSTR("legislation;bills"))
                 {
                     FormatId = "{D5CDD505-2E9C-101B-9397-08002B2CF9AE}",
                     PropertyId = 2,

@@ -277,7 +277,7 @@ public class EditBenchmarks
                     new Run(
                         new Text(text)
                         {
-                            Space = DocumentFormat.OpenXml.SpaceProcessingModeValues.Preserve
+                            Space = OfficeOpenXml.SpaceProcessingModeValues.Preserve
                         }));
                 if (section == null)
                 {

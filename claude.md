@@ -24,7 +24,7 @@ dotnet run --project src/Parchment.Tests --configuration Release -p:IsPackable=f
 
 Other test projects: `src/Parchment.SourceGenerator.Tests`, `IntegrationTests/IntegrationTests` (the latter requires `src` to be packed first).
 
-Work often spans the sibling repos `../OpenXmlHtml` and `../Excelsior`. Both also run **TUnit** on Microsoft.Testing.Platform, so `--filter` matches nothing there either: narrow with `--treenode-filter`. Unlike here, their `global.json` selects the Microsoft.Testing.Platform runner, so `dotnet test` works (`dotnet test OpenXmlHtml.slnx`, `dotnet test --project src/Excelsior.Tests`). Each has its own `CLAUDE.md`; read it for the rest, but its `--filter` examples are stale.
+Work often spans the sibling repos `../OfficeOpenXml` (which holds `OfficeOpenXml.Html`) and `../Excelsior`. Both also run **TUnit** on Microsoft.Testing.Platform, so `--filter` matches nothing there either: narrow with `--treenode-filter`. Unlike here, their `global.json` selects the Microsoft.Testing.Platform runner, so `dotnet test` works (`dotnet test --solution src/OfficeOpenXml.slnx`, `dotnet test --project src/Excelsior.Tests`). Each has its own `CLAUDE.md`; read it for the rest, but its `--filter` examples are stale.
 
 ## Scan log
 

@@ -51,7 +51,7 @@ class OpenXmlMarkdownRenderer :
 
     // The part the rendered elements land in, which is where a link's relationship has to be
     // added: a relationship id resolves against the part holding the element that carries it.
-    // MainPart is still what OpenXmlHtml is handed, since that is all it takes - the relationships
+    // MainPart is still what OfficeOpenXml.Html is handed, since that is all it takes - the relationships
     // it leaves there are moved by PartRelationships.
     public OpenXmlPart Part { get; }
     public int HeadingOffset { get; }

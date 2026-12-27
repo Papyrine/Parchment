@@ -1,6 +1,6 @@
 /// <summary>
 /// Image resolution policies applied to every HTML / markdown render path. Defaults to
-/// <see cref="OpenXmlHtml.ImagePolicy.AllowAll"/> for both local and web sources because Parchment
+/// <see cref="OfficeOpenXml.Html.ImagePolicy.AllowAll"/> for both local and web sources because Parchment
 /// renders developer-bound model content rather than untrusted HTML — locking it down to Deny by
 /// default would silently break <c>&lt;img src="..."&gt;</c> in <c>[Html]</c> properties and
 /// <c>![alt](path)</c> in markdown templates.

@@ -1,5 +1,5 @@
-using V = DocumentFormat.OpenXml.Vml;
-using W15 = DocumentFormat.OpenXml.Office2013.Word;
+using V = OfficeOpenXml.Vml;
+using W15 = OfficeOpenXml.Office2013.Word;
 
 // Word stores a text box twice: a DrawingML shape in mc:Choice, which is the copy it shows and
 // edits, and a VML copy of the same content in mc:Fallback. An editable token typed once into the

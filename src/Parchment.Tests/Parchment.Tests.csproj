@@ -13,10 +13,10 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="Verify.TUnit" />
     <PackageReference Include="Verify" />
-    <PackageReference Include="Verify.OpenXml" />
+    <PackageReference Include="Verify.OfficeOpenXml" />
     <PackageReference Include="Morph.Skia" />
     <!-- Test fixtures only: DocxTemplateBuilder declares its stub styles through it. -->
-    <PackageReference Include="OpenXmlKit" />
+    <PackageReference Include="OfficeOpenXml" />
     <PackageReference Include="Argon" />
     <PackageReference Include="DiffEngine" />
     <PackageReference Include="EmptyFiles" />

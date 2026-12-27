@@ -1,4 +1,4 @@
-using V = DocumentFormat.OpenXml.Vml;
+using V = OfficeOpenXml.Vml;
 
 // A text box is anchored in a run of one paragraph and holds paragraphs of its own. Those inner
 // paragraphs are token hosts in their own right, so their text must not also be read as part of

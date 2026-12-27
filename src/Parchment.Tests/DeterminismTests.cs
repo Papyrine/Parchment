@@ -109,7 +109,7 @@ public partial class DeterminismTests
     {
         // Editable HTML introduces a block sdt id, a perm-range id, and document protection — all
         // must be deterministic across renders, including the numbering instances a list creates
-        // (OpenXmlHtml 1.0.6+ pins the numbering part's relationship id).
+        // (OfficeOpenXml.Html pins the numbering part's relationship id).
         using var template = DocxTemplateBuilder.Build("{{ Body }}");
 
         var store = new TemplateStore();

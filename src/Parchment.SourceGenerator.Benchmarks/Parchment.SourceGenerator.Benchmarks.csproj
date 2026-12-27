@@ -7,7 +7,7 @@
   <ItemGroup>
     <PackageReference Include="BenchmarkDotNet" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
-    <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="OfficeOpenXml" />
     <PackageReference Include="ProjectDefaults" PrivateAssets="all" />
     <!-- Run in process, as Parchment.SourceGenerator.Tests does, rather than as an analyzer -->
     <ProjectReference Include="..\Parchment.SourceGenerator\Parchment.SourceGenerator.csproj" />

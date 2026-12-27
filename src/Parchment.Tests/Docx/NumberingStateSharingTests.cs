@@ -101,7 +101,7 @@ public partial class NumberingStateSharingTests
     [Test]
     public async Task TwoHtmlPropertiesShareOneBulletAbstract()
     {
-        // Two [Html] properties each containing a <ul> go through OpenXmlHtml.WordHtmlConverter;
+        // Two [Html] properties each containing a <ul> go through OfficeOpenXml.Html.WordHtmlConverter;
         // both must reuse the shared HtmlNumberingSession's bullet abstract rather than each
         // allocating a fresh one.
         using var template = DocxTemplateBuilder.Build(
@@ -156,7 +156,7 @@ public partial class NumberingStateSharingTests
     [Test]
     public async Task HtmlAndMarkdownUseSeparateAbstracts()
     {
-        // [Html] and [Markdown] go through different rendering stacks: OpenXmlHtml uses its own
+        // [Html] and [Markdown] go through different rendering stacks: OfficeOpenXml.Html uses its own
         // 9-level bullet abstract, Parchment's WordNumberingState creates a separate 3-level one.
         // The two abstracts must NOT be collapsed — each list type keeps its own definition.
         using var template = DocxTemplateBuilder.Build(
@@ -188,7 +188,7 @@ public partial class NumberingStateSharingTests
                 l.NumberingFormat?.Val?.Value == NumberFormatValues.Bullet)
             .ToList();
 
-        // One from OpenXmlHtml (9 levels), one from WordNumberingState (3 levels) — distinct.
+        // One from OfficeOpenXml.Html (9 levels), one from WordNumberingState (3 levels) — distinct.
         await Assert.That(bulletAbstracts.Count).IsEqualTo(2);
         await Assert.That(numbering.Elements<NumberingInstance>().Count()).IsEqualTo(2);
     }

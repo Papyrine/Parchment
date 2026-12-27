@@ -2,7 +2,7 @@ namespace Parchment;
 
 /// <summary>
 /// Serializes the block content of an editable-HTML control (<see cref="EditableFieldKind.Html"/>)
-/// back into an HTML string — the reverse of OpenXmlHtml's <c>WordHtmlConverter.ToElements</c>.
+/// back into an HTML string — the reverse of OfficeOpenXml.Html's <c>WordHtmlConverter.ToElements</c>.
 /// It reads <em>standard</em> WordprocessingML (paragraph styles, <c>w:numPr</c> lists, run
 /// <c>rPr</c> emphasis, hyperlinks), so it inverts both the original render and any edits Word
 /// itself wrote. Supported subset: paragraphs, headings, bold/italic/underline/strike,
@@ -287,7 +287,7 @@ static class OpenXmlHtmlSerializer
         }
     }
 
-    // What OpenXmlHtml turns back into a w:tab. Written as the bare character a tab would fold to
+    // What OfficeOpenXml.Html turns back into a w:tab. Written as the bare character a tab would fold to
     // a space when the html is rendered again, as html's own whitespace rules require.
     const string tabHtml = "<span style=\"white-space:pre\">&#9;</span>";
 

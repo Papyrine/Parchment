@@ -63,7 +63,7 @@ public partial class LinkRelationshipTests
         await AssertSound(doc);
     }
 
-    // The html block's link is added to the main part by OpenXmlHtml, in the middle of the walk.
+    // The html block's link is added to the main part by OfficeOpenXml.Html, in the middle of the walk.
     // The markdown link after it to the same place shares that relationship, and the image in the
     // last paragraph is another relationship added from outside.
     [Test]
@@ -177,7 +177,7 @@ public partial class LinkRelationshipTests
         await AssertSound(doc);
     }
 
-    // The same for what OpenXmlHtml and Excelsior add: a markdown link to a target either of them
+    // The same for what OfficeOpenXml.Html and Excelsior add: a markdown link to a target either of them
     // linked first shares that relationship, whatever id it was given.
     [Test]
     public async Task DocxTemplateSeesWhatHtmlAndExcelsiorAdd()
@@ -252,7 +252,7 @@ public partial class LinkRelationshipTests
         await AssertSound(doc);
     }
 
-    // Each part numbers its own. The header's html links are added to the main part by OpenXmlHtml
+    // Each part numbers its own. The header's html links are added to the main part by OfficeOpenXml.Html
     // and moved across one token at a time; its markdown links are added to it directly.
     [Test]
     public async Task HeaderFooterAndNotesNumberTheirOwn()

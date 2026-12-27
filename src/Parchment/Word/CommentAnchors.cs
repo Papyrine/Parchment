@@ -1,4 +1,4 @@
-using StringValue = DocumentFormat.OpenXml.StringValue;
+using StringValue = OfficeOpenXml.StringValue;
 
 /// <summary>
 /// Keeps each comment on the first place a render anchors it.
