@@ -22,12 +22,18 @@ public partial class NaughtyStringsTests
                 .ToList()
         };
 
+    // Only the document is verified, not its pages: a character the font of a run lacks is drawn
+    // with a font installed on the machine, and these strings are full of them, so the images and
+    // the page breaks differ from one machine to the next.
+    //
     // Substitution into runs, so these strings were never anything but text here.
     [Test]
     public async Task Docx()
     {
         using var stream = await RenderDocx("");
-        await Verify(stream, "docx");
+        await Verify(stream, "docx")
+            .PageText(PageTextPlacement.None)
+            .ExcludeDerivedTargets("png");
     }
 
     // The docx flow is where the two markup filters differ: each produces its own token type, and
@@ -36,14 +42,18 @@ public partial class NaughtyStringsTests
     public async Task DocxFilterMarkdown()
     {
         using var stream = await RenderDocx(" | markdown");
-        await Verify(stream, "docx");
+        await Verify(stream, "docx")
+            .PageText(PageTextPlacement.None)
+            .ExcludeDerivedTargets("png");
     }
 
     [Test]
     public async Task DocxFilterHtml()
     {
         using var stream = await RenderDocx(" | html");
-        await Verify(stream, "docx");
+        await Verify(stream, "docx")
+            .PageText(PageTextPlacement.None)
+            .ExcludeDerivedTargets("png");
     }
 
     static async Task<MemoryStream> RenderDocx(string filter)
@@ -74,7 +84,9 @@ public partial class NaughtyStringsTests
     public async Task Markdown()
     {
         using var stream = await RenderMarkdown("");
-        await Verify(stream, "docx");
+        await Verify(stream, "docx")
+            .PageText(PageTextPlacement.None)
+            .ExcludeDerivedTargets("png");
     }
 
     // The hostile path: every string handed to Markdig as source, so unbalanced emphasis, stray
@@ -88,7 +100,9 @@ public partial class NaughtyStringsTests
     public async Task MarkdownUnescaped()
     {
         using var stream = await RenderMarkdown(" | raw");
-        await Verify(stream, "docx");
+        await Verify(stream, "docx")
+            .PageText(PageTextPlacement.None)
+            .ExcludeDerivedTargets("png");
     }
 
     // Every string handed to the html converter instead, which is a different parser reading the
@@ -97,7 +111,9 @@ public partial class NaughtyStringsTests
     public async Task MarkdownFilterHtml()
     {
         using var stream = await RenderMarkdown(" | html");
-        await Verify(stream, "docx");
+        await Verify(stream, "docx")
+            .PageText(PageTextPlacement.None)
+            .ExcludeDerivedTargets("png");
     }
 
     // `raw` and `markdown` are one operation in a markdown template: both mean "do not encode", and
