@@ -70,7 +70,7 @@ class RegisteredMarkdownTemplate(
         var markdownText = MarkdownBlankOutputs.Strip(blankOutputs);
         cancel.ThrowIfCancellationRequested();
 
-        using var stream = DocxCloner.ToWritableStream(styleSourceBytes);
+        using var stream = new PooledStream(styleSourceBytes);
         using (var doc = WordprocessingDocument.Open(stream, true))
         {
             var mainPart = doc.MainDocumentPart!;
@@ -201,7 +201,7 @@ class RegisteredMarkdownTemplate(
         // A part added during this render — settings here, numbering or images elsewhere — is
         // stamped with the wall clock, so byte-identical output held only when two renders landed
         // in the same 2-second zip quantum. See ZipTimestamps.
-        ZipTimestamps.Pin(stream);
+        ZipTimestamps.Pin(stream.Written);
         stream.Position = 0;
         await stream.CopyToAsync(output, cancel).ConfigureAwait(false);
     }

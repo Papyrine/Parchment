@@ -40,7 +40,7 @@ class RegisteredDocxTemplate(
             ref parsedParts,
             ref parsedPartsLock,
             () => ParsedParts.Read(canonicalBytes, tokenParts));
-        using var stream = DocxCloner.ToWritableStream(parsed.Bytes);
+        using var stream = new PooledStream(parsed.Bytes);
         using (var doc = WordprocessingDocument.Open(stream, true))
         {
             var mainPart = doc.MainDocumentPart!;
@@ -133,7 +133,7 @@ class RegisteredDocxTemplate(
         // A part added during this render — a numbering part for a list, an image, editable-field
         // seeding — is stamped with the wall clock, so byte-identical output held only when two
         // renders landed in the same 2-second zip quantum. See ZipTimestamps.
-        ZipTimestamps.Pin(stream);
+        ZipTimestamps.Pin(stream.Written);
         stream.Position = 0;
         await stream.CopyToAsync(output, cancel).ConfigureAwait(false);
     }

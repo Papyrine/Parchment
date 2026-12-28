@@ -22,11 +22,12 @@ static class WordFieldResolution
     /// <remarks>
     /// The resolver is handed a copy rather than the document itself: it is arbitrary caller code,
     /// and a renderer that seeks or disposes the stream it was given would otherwise corrupt the
-    /// output it is measuring.
+    /// output it is measuring. An array of its own for the same reason: a resolver may keep the
+    /// stream, and the document's array goes to another render once this one is done.
     /// </remarks>
-    public static async Task Resolve(MemoryStream document, IPageNumberResolver resolver, Cancel cancel)
+    public static async Task Resolve(PooledStream document, IPageNumberResolver resolver, Cancel cancel)
     {
-        using var copy = new MemoryStream(document.ToArray(), false);
+        using var copy = new MemoryStream(document.Written.ToArray(), false);
         var pages = await resolver.Resolve(copy, cancel).ConfigureAwait(false);
         cancel.ThrowIfCancellationRequested();
         if (pages.Count == 0)
