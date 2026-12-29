@@ -30,4 +30,15 @@
     <!-- One list of templates for both markdown validators; the runtime half is MarkdownBlockTagTests. -->
     <Compile Include="..\Parchment.Tests\Markdown\MarkdownBlockTagCases.cs" Link="MarkdownBlockTagCases.cs" />
   </ItemGroup>
+  <!-- Shading renames the generator's dependencies, so NuGet does not flow them here, and
+       ResolveAssemblyReferences finds a dependency of a dependency only on an exact version match.
+       Fluid references an older FileProviders.Abstractions than the one shaded, so that one was
+       silently left out and Fluid failed to load it. Referenced rather than copied: the host ignores
+       an assembly that is not in deps.json. In a target, since the files do not exist until the
+       generator has built. -->
+  <Target Name="ReferenceShadedGeneratorDependencies" AfterTargets="ResolveProjectReferences" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Include="..\Parchment.SourceGenerator\bin\$(Configuration)\net10.0\Parchment.SourceGenerator.*.dll" />
+    </ItemGroup>
+  </Target>
 </Project>
