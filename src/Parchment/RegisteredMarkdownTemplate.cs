@@ -177,9 +177,7 @@ class RegisteredMarkdownTemplate(
 
             cancel.ThrowIfCancellationRequested();
 
-            // No doc.Save() here: disposing the package is what serialises it, and a save ahead of
-            // that wrote every loaded part twice. The measuring below starts after the dispose.
-            // See "A package is saved by its Dispose" in contributing.md.
+            // Disposing the package is what saves it. The measuring below starts after that.
         }
 
         // The document is complete, so it can be measured: whatever can paginate it reports where

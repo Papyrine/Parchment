@@ -153,55 +153,32 @@ static class MarkdownTokenBlocks
     }
 
     /// <summary>
-    /// Takes the hosts out once everything they stood for is in, a parent at a time.
+    /// Takes the hosts out once everything they stood for is in.
     /// </summary>
     /// <remarks>
-    /// OpenXML links an element's children forwards only, so removing one walks every sibling before
-    /// it to find the one to relink. Removing each host as it was swapped therefore cost the length
-    /// of the body per host - the cost the single walk in <see cref="Apply"/> is there to avoid,
-    /// cheaper per step but growing the same way. A parent's children are instead detached and
-    /// re-attached once, without the hosts, which is constant per child: detaching always takes the
-    /// first child and attaching always follows the last.
-    /// <para>
     /// A host was a paragraph, and with it gone two tables can be left side by side - one it
     /// produced and the table before or after it, or the tables either side of a host that
     /// produced nothing. Word merges two <c>w:tbl</c> siblings into one table, so an empty paragraph
-    /// goes between them as the children pass, which is the one moment every neighbour is settled.
-    /// </para>
+    /// goes between them once every host is out, which is when every neighbour is settled.
     /// </remarks>
     static void Remove(List<Paragraph> hosts)
     {
-        var gone = new HashSet<OpenXmlElement>(hosts);
-
-        // Materialized before any parent is emptied: a host's Parent is null from then on.
+        // Materialized before any host is removed: its Parent is null from then on.
         var parents = hosts
             .Select(_ => _.Parent!)
             .Distinct()
             .ToList();
 
-        foreach (var parent in parents)
+        foreach (var host in hosts)
         {
-            var kept = new List<OpenXmlElement>();
-            for (var child = parent.FirstChild; child != null; child = child.NextSibling())
+            host.Remove();
+        }
+
+        foreach (var table in parents.SelectMany(_ => _.Elements<Table>()).ToList())
+        {
+            if (AdjacentTables.BlockBefore(table) is Table)
             {
-                if (gone.Contains(child))
-                {
-                    continue;
-                }
-
-                if (child is Table &&
-                    AdjacentTables.EndsWithTable(kept))
-                {
-                    kept.Add(new Paragraph());
-                }
-
-                kept.Add(child);
-            }
-
-            parent.RemoveAllChildren();
-            foreach (var child in kept)
-            {
-                parent.AppendChild(child);
+                table.InsertBeforeSelf(new Paragraph());
             }
         }
     }
@@ -245,8 +222,6 @@ static class MarkdownTokenBlocks
     const char sentinel = (char) 0xE000;
 
     // Puts what the value produces after its host and leaves the host where it is - see Remove.
-    // After rather than before, because inserting after an element is constant where inserting
-    // before one walks every sibling ahead of it, the same way removing one does.
     static void Insert(
         Paragraph host,
         string marker,

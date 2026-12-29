@@ -125,8 +125,7 @@ class RegisteredDocxTemplate(
 
             cancel.ThrowIfCancellationRequested();
 
-            // No doc.Save() here: disposing the package is what serialises it, and a save ahead of
-            // that wrote every loaded part twice. See "A package is saved by its Dispose" in
+            // Disposing the package is what saves it. See "A package is saved by its Dispose" in
             // contributing.md.
         }
 

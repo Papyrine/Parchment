@@ -1,11 +1,10 @@
 // ReSharper disable PartialTypeWithSinglePart
 
 /// <summary>
-/// The runner queues the blocks it drops — tag paragraphs, branches that were not chosen, loop
-/// bodies — and unlinks them in one pass per parent once there are more than a few. Each test here
-/// drops enough to take that pass, and asserts what is left and what was able to see it.
+/// The runner drops blocks as it goes — tag paragraphs, branches that were not chosen, loop
+/// bodies. Each test here drops many, and asserts what is left and what was able to see it.
 /// </summary>
-public partial class BatchedBlockRemovalTests
+public partial class BlockRemovalTests
 {
     [AttributeUsage(AttributeTargets.Property)]
     sealed class HtmlAttribute : Attribute;
@@ -91,8 +90,7 @@ public partial class BatchedBlockRemovalTests
         await Assert.That(Blocks(Body(doc))).IsEqualTo(string.Join(' ', expected));
     }
 
-    // Tables that only the dropped blocks kept apart are separated as they are when each block is
-    // unlinked on the spot.
+    // Tables that only the dropped blocks kept apart are separated.
     [Test]
     public async Task TablesLeftTogetherByDroppedBlocksAreKeptApart()
     {

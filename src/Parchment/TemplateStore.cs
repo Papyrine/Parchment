@@ -160,7 +160,7 @@ public sealed class TemplateStore(ILogger<TemplateStore>? logger = null)
             // model-independent, so registration is the right place. See SettingsCompatibility.
             SettingsCompatibility.Apply(doc.MainDocumentPart!);
 
-            // No doc.Save() here: the dispose serialises the package, once. See "A package is
+            // Disposing the package is what saves it. See "A package is
             // saved by its Dispose" in contributing.md.
         }
 

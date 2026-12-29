@@ -25,8 +25,7 @@ class ScopeTreeRunner(
     Cancel cancel,
     List<Table>? tables = null,
     List<Paragraph>? sections = null,
-    List<Paragraph>? carriedSections = null,
-    HashSet<OpenXmlElement>? pendingRemovals = null)
+    List<Paragraph>? carriedSections = null)
 {
     List<StructuralReplacement>? structuralReplacements;
 
@@ -48,18 +47,6 @@ class ScopeTreeRunner(
     // once everything around it has been removed, repeated and replaced — see SettleSectionBreaks.
     readonly List<Paragraph> sectionBreaks = carriedSections ?? [];
 
-    // The blocks Remove has taken out of the render and FlushRemovals has yet to take out of the
-    // document. OpenXML links siblings forwards only, so removing one element walks every sibling
-    // ahead of it, and a long body of block tags would pay the length of the body for each
-    // paragraph it drops. They are unlinked in one pass over each parent instead. An if-branch
-    // runner works in place among its outer runner's blocks, so it shares that runner's set and
-    // leaves the flush to it; a loop runner owns the scratch body its iterations are built in.
-    readonly HashSet<OpenXmlElement> removals = pendingRemovals ?? [];
-    readonly bool ownsRemovals = pendingRemovals == null;
-
-    // The runner that created this one, whose removals may be waiting as well.
-    ScopeTreeRunner? outer;
-
     // The loop variables open around the nodes this runner walks. A token that starts with one
     // reads the loop item, so the root-keyed maps do not apply to it — see LoopScope.
     IReadOnlyList<string> loopVariables = [];
@@ -69,11 +56,6 @@ class ScopeTreeRunner(
 
     public void ApplyStructural()
     {
-        if (ownsRemovals)
-        {
-            FlushRemovals();
-        }
-
         if (structuralReplacements == null)
         {
             return;
@@ -96,48 +78,18 @@ class ScopeTreeRunner(
     /// </summary>
     public void SeparateTables()
     {
-        if (tablesToCheck.Count == 0)
-        {
-            return;
-        }
-
-        var recorded = new HashSet<OpenXmlElement>(tablesToCheck);
-        var containers = new HashSet<OpenXmlElement>();
         foreach (var table in tablesToCheck)
         {
-            // A table recorded and then removed with its branch or loop body has no parent.
-            if (table.Parent is { } container &&
-                containers.Add(container))
+            // A table recorded and then removed with its branch or loop body has no parent. One
+            // recorded twice has its paragraph by the second time.
+            if (table.Parent != null &&
+                PreviousBlock(table) is Table)
             {
-                SeparateTablesIn(container, recorded);
+                table.InsertBeforeSelf(new Paragraph());
             }
         }
 
         tablesToCheck.Clear();
-    }
-
-    // One pass over the container rather than asking each table for its previous sibling, which
-    // the SDK answers by walking from the first child.
-    static void SeparateTablesIn(OpenXmlElement container, HashSet<OpenXmlElement> recorded)
-    {
-        OpenXmlElement? previous = null;
-        var afterTable = false;
-        for (var child = container.FirstChild; child != null; child = child.NextSibling())
-        {
-            if (!IsRangeMarker(child))
-            {
-                if (afterTable &&
-                    child is Table &&
-                    recorded.Contains(child))
-                {
-                    container.InsertAfter(new Paragraph(), previous);
-                }
-
-                afterTable = child is Table;
-            }
-
-            previous = child;
-        }
     }
 
     /// <summary>
@@ -182,7 +134,7 @@ class ScopeTreeRunner(
     {
         var cursor = element.NextSibling();
         while (cursor != null &&
-               (IsRangeMarker(cursor) || removals.Contains(cursor)))
+               IsRangeMarker(cursor))
         {
             cursor = cursor.NextSibling();
         }
@@ -196,80 +148,14 @@ class ScopeTreeRunner(
     /// <summary>
     /// Takes a block out of the document. Every removal of a tag paragraph, of a branch that was
     /// not chosen or of a loop body goes through here, since any of them can be all that kept two
-    /// tables apart. The element stays linked until <see cref="FlushRemovals"/>, so anything that
-    /// reads the siblings of a block before then has to flush first or skip what is in
-    /// <see cref="removals"/>, as <see cref="RecordTableAfter"/> does.
+    /// tables apart. Removing an element needs the one before it, and the search for that goes on
+    /// from where the last one ended, so the callers remove the blocks in document order.
     /// </summary>
     void Remove(OpenXmlElement element)
     {
         RecordTableAfter(element);
-        removals.Add(element);
+        element.Remove();
     }
-
-    void FlushRemovals()
-    {
-        if (removals.Count == 0)
-        {
-            return;
-        }
-
-        // A few cost less taken out one by one than in a pass over every child of their parent,
-        // and a few is all an ordinary template or one iteration of a loop has.
-        if (removals.Count <= 8)
-        {
-            foreach (var element in removals)
-            {
-                element.Remove();
-            }
-
-            removals.Clear();
-            return;
-        }
-
-        foreach (var element in removals)
-        {
-            // Null once the pass over its parent has taken it out along with the others.
-            if (element.Parent is { } parent)
-            {
-                RemoveFrom(parent);
-            }
-        }
-
-        removals.Clear();
-    }
-
-    // Removing the first child and appending a child cost the same however many children there
-    // are, so they are taken off the front one at a time and the ones that stay are put back on
-    // the end, which leaves them in the order they were in.
-    void RemoveFrom(OpenXmlElement parent)
-    {
-        var last = parent.LastChild;
-        OpenXmlElement child;
-        do
-        {
-            child = parent.FirstChild!;
-            child.Remove();
-            if (!removals.Contains(child))
-            {
-                parent.AppendChild(child);
-            }
-        } while (child != last);
-    }
-
-    // Before anything outside the runner is handed a part of the document: a caller's delegate can
-    // read whatever is around the paragraph it is given, and reach the rest through the main part.
-    void FlushAllRemovals()
-    {
-        for (var runner = this; runner != null; runner = runner.outer)
-        {
-            runner.FlushRemovals();
-        }
-    }
-
-    // Out of the document, or as good as: see Remove.
-    bool IsRemoved(OpenXmlElement element) =>
-        element.Parent == null ||
-        removals.Contains(element);
 
     /// <summary>
     /// A <c>w:sectPr</c> sits on the last paragraph of its section, so the paragraph a removed tag
@@ -303,12 +189,11 @@ class ScopeTreeRunner(
     void ApplyOne(StructuralReplacement replacement)
     {
         var host = replacement.Host;
-        if (IsRemoved(host))
+        var parent = host.Parent;
+        if (parent == null)
         {
             return;
         }
-
-        var parent = host.Parent!;
 
         if (replacement.KeepHost)
         {
@@ -626,7 +511,6 @@ class ScopeTreeRunner(
                 var existing = BookmarkIds.Markers(target);
                 // And it can add any relationship to any part it reaches from the main part.
                 RelationshipIds.Forget(mainPart);
-                FlushAllRemovals();
                 try
                 {
                     mutate.Apply(target, ctx);
@@ -666,8 +550,6 @@ class ScopeTreeRunner(
                 token.Source);
         }
 
-        // Whether the host is all its table cell holds decides the shape of the control.
-        FlushAllRemovals();
         var html = editable.Value as string;
         IReadOnlyList<OpenXmlElement> content = string.IsNullOrWhiteSpace(html)
             ? []
@@ -819,10 +701,6 @@ class ScopeTreeRunner(
         }
 
         mayHoldSections = false;
-        if (value is OpenXmlToken)
-        {
-            FlushAllRemovals();
-        }
 
         // A delegate can add any relationship to any part it reaches from the main part.
         RelationshipIds.Forget(mainPart);
@@ -1096,14 +974,15 @@ class ScopeTreeRunner(
             return;
         }
 
-        if (IsRemoved(open))
+        var parent = open.Parent;
+        if (parent == null)
         {
             return;
         }
 
         try
         {
-            await ProcessLoopAsync(loop, open, close, open.Parent!).ConfigureAwait(false);
+            await ProcessLoopAsync(loop, open, close, parent).ConfigureAwait(false);
         }
         catch (Exception exception) when (RenderFailure.ShouldWrap(exception))
         {
@@ -1133,13 +1012,7 @@ class ScopeTreeRunner(
             HasItemControl(loop.Body, collectionEntry, loop.LoopVariable))
         {
             await RenderEditableCollection(loop, collectionEntry, open, parent, bodyElements, items.ToList()).ConfigureAwait(false);
-            foreach (var element in bodyElements)
-            {
-                Remove(element);
-            }
-
-            RemoveTag(open);
-            RemoveTag(close);
+            RemoveLoop(open, bodyElements, close);
             return;
         }
 
@@ -1182,8 +1055,7 @@ class ScopeTreeRunner(
             sectionMarkers,
             sectionBreaks)
         {
-            loopVariables = [..loopVariables, loop.LoopVariable],
-            outer = this
+            loopVariables = [..loopVariables, loop.LoopVariable]
         };
 
         var first = true;
@@ -1257,12 +1129,18 @@ class ScopeTreeRunner(
             }
         }
 
-        foreach (var element in bodyElements)
+        RemoveLoop(open, bodyElements, close);
+    }
+
+    // In document order: see Remove.
+    void RemoveLoop(Paragraph open, IReadOnlyList<OpenXmlElement> body, Paragraph close)
+    {
+        RemoveTag(open);
+        foreach (var element in body)
         {
             Remove(element);
         }
 
-        RemoveTag(open);
         RemoveTag(close);
     }
 
@@ -1385,8 +1263,7 @@ class ScopeTreeRunner(
                     sectionMarkers,
                     sectionBreaks)
                 {
-                    loopVariables = itemLoopVariables,
-                    outer = this
+                    loopVariables = itemLoopVariables
                 };
                 await itemRunner.RunAsync(loop.Body).ConfigureAwait(false);
                 itemRunner.ApplyStructural();
@@ -1548,7 +1425,7 @@ class ScopeTreeRunner(
             return;
         }
 
-        if (IsRemoved(open))
+        if (open.Parent == null)
         {
             return;
         }
@@ -1596,12 +1473,12 @@ class ScopeTreeRunner(
 
         if (chosen == null)
         {
+            RemoveTag(open);
             foreach (var element in allBranchElements)
             {
                 RemoveBranchElement(element, branchTags);
             }
 
-            RemoveTag(open);
             RemoveTag(close);
             return;
         }
@@ -1621,14 +1498,14 @@ class ScopeTreeRunner(
             CollectAnchors(element, branchAnchors, ifNode.NestedAnchors);
         }
 
-        var innerRunner = new ScopeTreeRunner(templateName, partUri, branchAnchors, context, mainPart, relationships, rootModel, excelsiorTables, formats, stringLists, editables, editableState, bookmarks, cloneIds, numberingState, styles, imagePolicies, cancel, tablesToCheck, sectionMarkers, sectionBreaks, removals)
+        var innerRunner = new ScopeTreeRunner(templateName, partUri, branchAnchors, context, mainPart, relationships, rootModel, excelsiorTables, formats, stringLists, editables, editableState, bookmarks, cloneIds, numberingState, styles, imagePolicies, cancel, tablesToCheck, sectionMarkers, sectionBreaks)
         {
-            loopVariables = loopVariables,
-            outer = this
+            loopVariables = loopVariables
         };
         await innerRunner.RunAsync(chosen).ConfigureAwait(false);
         innerRunner.ApplyStructural();
 
+        RemoveTag(open);
         var keep = new HashSet<OpenXmlElement>(keepElements);
         foreach (var element in allBranchElements)
         {
@@ -1638,7 +1515,6 @@ class ScopeTreeRunner(
             }
         }
 
-        RemoveTag(open);
         RemoveTag(close);
     }
 
