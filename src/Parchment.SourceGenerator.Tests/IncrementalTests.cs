@@ -208,7 +208,7 @@ public class IncrementalTests
     }
 
     [Test]
-    public async Task TemplateEditRegeneratesItsModelAlone()
+    public Task TemplateEditRegeneratesItsModelAlone()
     {
         var (setup, driver, compilation) = RunLetterAndMemo(
             new TemplateFile("Letter.parchment.docx", GeneratorDriver.BuildDocxBytes("Dear {{ Name }}")),
@@ -218,13 +218,13 @@ public class IncrementalTests
         driver = (CSharpGeneratorDriver) driver.ReplaceAdditionalText(setup.AdditionalTexts[0], rewritten);
         driver = (CSharpGeneratorDriver) driver.RunGenerators(compilation);
 
-        await AssertOnlyRegenerated(driver.GetRunResult().Results.Single(), "Letter");
+        return AssertOnlyRegenerated(driver.GetRunResult().Results.Single(), "Letter");
     }
 
     // A docx template carries its own styles, so a model rendered from one never reads a style
     // document.
     [Test]
-    public async Task StyleDocEditLeavesDocxModelsCached()
+    public Task StyleDocEditLeavesDocxModelsCached()
     {
         var (setup, driver, compilation) = RunLetterAndMemo(
             new TemplateFile("Letter.parchment.docx", GeneratorDriver.BuildDocxBytes("Dear {{ Name }}")),
@@ -235,7 +235,7 @@ public class IncrementalTests
         driver = (CSharpGeneratorDriver) driver.ReplaceAdditionalText(setup.AdditionalTexts[2], new GeneratorDriver.PathAdditionalText(setup.DocxPaths[2]));
         driver = (CSharpGeneratorDriver) driver.RunGenerators(compilation);
 
-        await AssertOnlyRegenerated(driver.GetRunResult().Results.Single(), "Memo");
+        return AssertOnlyRegenerated(driver.GetRunResult().Results.Single(), "Memo");
     }
 
     static async Task AssertOnlyRegenerated(GeneratorRunResult runResult, string model)

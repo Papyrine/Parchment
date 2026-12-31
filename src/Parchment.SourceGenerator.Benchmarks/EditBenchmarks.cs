@@ -297,7 +297,7 @@ public class EditBenchmarks
     {
         public override string Path { get; } = path;
 
-        public override SourceText GetText(CancellationToken cancel = default) =>
+        public override SourceText GetText(Cancel cancel = default) =>
             SourceText.From(File.ReadAllText(Path));
     }
 }

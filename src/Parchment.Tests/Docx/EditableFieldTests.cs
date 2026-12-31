@@ -2760,7 +2760,7 @@ public partial class EditableFieldTests
                 case Run run:
                     builder.Append(run.InnerText);
                     break;
-                case OpenXmlCompositeElement composite when composite is not ParagraphProperties:
+                case OpenXmlCompositeElement composite and not ParagraphProperties:
                     builder.Append($"<{composite.LocalName}>");
                     AppendWrapperLayout(composite, builder);
                     builder.Append($"</{composite.LocalName}>");
