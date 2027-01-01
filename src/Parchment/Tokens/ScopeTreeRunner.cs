@@ -1070,7 +1070,7 @@ class ScopeTreeRunner(
             // Parchment block tags are limited to for/if/elsif/else/endif (no `{% assign %}`),
             // so a Local scope, which keeps its assignments, is preferred over WriteThrough, which
             // exists to let assigns inside a loop persist after it.
-            var scope = context.EnterScope(ScopeBehavior.Local);
+            var scope = context.EnterScope();
             try
             {
                 context.SetValue(loop.LoopVariable, item);
@@ -1220,7 +1220,7 @@ class ScopeTreeRunner(
         {
             cancel.ThrowIfCancellationRequested();
             var rawItem = isBlank ? null : fluidItem.ToObjectValue(context);
-            var scope = context.EnterScope(ScopeBehavior.Local);
+            var scope = context.EnterScope();
             try
             {
                 context.SetValue(loop.LoopVariable, fluidItem);
