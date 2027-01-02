@@ -332,6 +332,20 @@
         return new PathAdditionalText(path);
     }
 
+    /// <summary>
+    /// Saves the docx again with a title in its package metadata, which changes its bytes and
+    /// nothing else the generator reads from it.
+    /// </summary>
+    public static AdditionalText ResaveDocxWithTitle(string path, string title)
+    {
+        using (var doc = WordprocessingDocument.Open(path, true))
+        {
+            doc.PackageProperties.Title = title;
+        }
+
+        return new PathAdditionalText(path);
+    }
+
     public static GeneratorDriverRunResult RunMarkdown(string userSource, string markdown, string? fileName = null)
     {
         var setup = CreateDriverWithFiles(

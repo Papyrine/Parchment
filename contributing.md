@@ -153,7 +153,7 @@ User-facing overview, attribute placement, and PARCH001–PARCH012 are in `readm
 
 **Lockstep with runtime markdown flow**: runtime's `RegisterMarkdownTemplate` validates references via heuristic that skips loop variables by string-matching against source text. SG validates the *same* references via proper AST walk with explicit scope — strictly more accurate. SG sometimes catches loop-shadowing bugs the runtime misses — when tightening runtime's loop-variable detection, also revisit `MarkdownValidator`.
 
-**Snapshot stability**: OPC packages are not byte-reproducible (zip timestamps, relationship ids), so the test docxes rebuilt per run would churn every base64 literal in the SG snapshots. `Parchment.SourceGenerator.Tests/ModuleInitializer` scrubs `EmbeddedBytes("...")` literals; what the bytes were is asserted within a single run by `TemplateConventionTests`.
+**Snapshot stability**: the test docxes are rebuilt per run. OfficeOpenXml writes the same bytes each time for the same document (since 0.7.0), but an update of it that changes what it writes would churn every base64 literal in the SG snapshots. `Parchment.SourceGenerator.Tests/ModuleInitializer` scrubs `EmbeddedBytes("...")` literals; what the bytes were is asserted within a single run by `TemplateConventionTests`.
 
 `Parchment.SourceGenerator.csproj` has `<InternalsVisibleTo Include="Parchment.SourceGenerator.Tests"/>` — but signed assemblies don't honor IVT without public-key match, so test-facing types (`TokenScanner`, `TokenKind`, `Token`) are `public`. Records use `init`, requiring the `IsExternalInit` polyfill in `Polyfills.cs` for netstandard2.0.
 

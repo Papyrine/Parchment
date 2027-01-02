@@ -309,12 +309,12 @@ public class IncrementalTests
         var setup = GeneratorDriver.CreateDriver(source, "Hello {{ Customer.Name }}!");
         var driver = (CSharpGeneratorDriver) setup.Driver.RunGenerators(setup.Compilation);
 
-        var rewritten = GeneratorDriver.RewriteDocx(setup.DocxPath, "Hello {{ Customer.Name }}!");
+        // OfficeOpenXml writes the same bytes each time for the same document, so the resave has to
+        // change something. A title is in none of the values read from the docx except its bytes.
+        var rewritten = GeneratorDriver.ResaveDocxWithTitle(setup.DocxPath, "Resaved");
         driver = (CSharpGeneratorDriver) driver.ReplaceAdditionalText(setup.DocxAdditionalText, rewritten);
         driver = (CSharpGeneratorDriver) driver.RunGenerators(setup.Compilation);
 
-        // OPC packages are not byte-reproducible (relationship ids draw fresh randomness), so the
-        // rewrite always lands new bytes and the docs stage must notice.
         var runResult = driver.GetRunResult().Results.Single();
         await AssertAnyModified(runResult, ParchmentTemplateGenerator.Stages.DocsCollected);
         await AssertAnyModified(runResult, ParchmentTemplateGenerator.Stages.Combined);
